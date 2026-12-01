@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Histórico de Caixa — {{ nome_empresa }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/historicocaixa.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% set pagina_descricao = "Histórico de fechamentos de caixa." %}
+        {% include '_cabecalho.html' %}
+
+        <div class="layout-principal">
+            {% include 'menu.html' %}
+            <main class="conteudo-principal">
+                <section class="painel" aria-label="Histórico de fechamentos">
+                    <div class="painel-titulo">
+                        <h2>📚 Histórico de fechamentos</h2>
+                        <span>Últimos 30 caixas</span>
+                    </div>
+                        <nav class="paginacao" aria-label="Paginação do histórico de fechamentos de caixa">
+                            {% if pagina > 1 %}
+                                <a class="btn-pagina" href="{{ url_for('historico_caixa', pagina=pagina - 1) }}">← Anterior</a>
+                            {% else %}
+                                <span class="btn-pagina desabilitado">← Anterior</span>
+                            {% endif %}
+
+                            <span class="pagina-atual">
+                                Página {{ pagina }} de {{ total_paginas }}
+                                ({{ total_caias }} {{ 'caixa' if total_caias == 1 else 'caixas' }})
+                            </span>
+
+                            {% if pagina < total_paginas %}
+                                <a class="btn-pagina" href="{{ url_for('historico_caixa', pagina=pagina + 1) }}">Próxima →</a>
+                            {% else %}
+                                <span class="btn-pagina desabilitado">Próxima →</span>
+                            {% endif %}
+                        </nav>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Abertura</th>
+                                    <th>Operador</th>
+                                    <th>Fechamento</th>
+                                    <th class="num">Fundo</th>
+                                    <th class="num">Vendas</th>
+                                    <th class="num">Dinheiro</th>
+                                    <th class="num">Contado</th>
+                                    <th class="num">Diferença</th>
+                                    <th>Observação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for caixa in historico %}
+                                <tr>
+                                    <td>{{ caixa.aberto_em|data_br }}</td>
+                                    <td>{{ caixa.operador or '—' }}</td>
+                                    <td>{{ caixa.fechado_em|data_br }}</td>
+                                    <td class="num">{{ caixa.valor_inicial|moeda }}</td>
+                                    <td class="num">{{ caixa.total_vendas|moeda }}</td>
+                                    <td class="num">{{ caixa.total_dinheiro|moeda }}</td>
+                                    <td class="num">{{ caixa.valor_contado|moeda }}</td>
+                                    <td class="num">
+                                        {% if caixa.diferenca > 0 %}
+                                            <span class="badge sobra">+{{ caixa.diferenca|moeda }}</span>
+                                        {% elif caixa.diferenca < 0 %}
+                                            <span class="badge falta">{{ caixa.diferenca|moeda }}</span>
+                                        {% else %}
+                                            <span class="badge ok">R$ 0,00</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ caixa.observacao or '—' }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="9" class="vazio">Nenhum caixa fechado ainda.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

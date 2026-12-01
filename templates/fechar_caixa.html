@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>💰 Caixa — {{ nome_empresa }}</title>
+    <style>
+        /* ============================================================
+           ESTILOS GERAIS
+           ============================================================ */
+        :root {
+            --verde: #16a34a;
+            --verde-escuro: #15803d;
+            --verde-claro: #dcfce7;
+            --azul: #2563eb;
+            --azul-escuro: #1d4ed8;
+            --azul-claro: #dbeafe;
+            --laranja: #f97316;
+            --laranja-claro: #ffedd5;
+            --vermelho-claro: #fee2e2;
+            --texto: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+            --raio: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            /* Fundo decorativo (folhas e ondas) agora vem de static/css/cabecalho.css. */
+        }
+
+.container {
+            width: min(1360px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 34px;
+        }
+
+        /* ============================================================
+           CABEÇALHO
+           ============================================================ */
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .marca {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            flex: 0 0 auto;
+            border-radius: 19px;
+            font-size: 31px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            box-shadow: 0 14px 28px -14px rgba(21, 128, 61, 0.75);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span {
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        .marca p {
+            margin: 5px 0 0;
+            color: var(--texto-suave);
+            font-size: 0.92rem;
+        }
+
+        /* ============================================================
+           MENSAGENS
+           ============================================================ */
+        .mensagens {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 14px 16px;
+            border: 1px solid;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 600;
+        }
+
+        .flash.sucesso {
+            color: #166534;
+            background: var(--verde-claro);
+            border-color: #86efac;
+        }
+
+        .flash.erro {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+            border-color: #fca5a5;
+        }
+
+        .flash.aviso {
+            color: #9a3412;
+            background: var(--laranja-claro);
+            border-color: #fdba74;
+        }
+
+        .flash.info {
+            color: #1e40af;
+            background: var(--azul-claro);
+            border-color: #93c5fd;
+        }
+
+        /* ============================================================
+           RESUMO DO DIA
+           ============================================================ */
+        .caixa-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+            margin-bottom: 20px;
+            padding: 26px 28px;
+            border-radius: var(--raio);
+            color: #fff;
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            box-shadow: 0 20px 45px -20px rgba(22, 163, 74, 0.62);
+        }
+
+        .caixa-hero .descricao {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .caixa-hero .icone {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            flex: 0 0 auto;
+            border-radius: 18px;
+            font-size: 29px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .caixa-hero h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .caixa-hero p {
+            margin: 4px 0 0;
+            font-size: 0.88rem;
+            opacity: 0.88;
+        }
+
+        .caixa-hero .valor {
+            text-align: right;
+        }
+
+        .caixa-hero .valor span {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            opacity: 0.86;
+        }
+
+        .caixa-hero .valor strong {
+            display: block;
+            font-size: clamp(1.9rem, 3.3vw, 2.7rem);
+            letter-spacing: -0.04em;
+            white-space: nowrap;
+        }
+
+        /* ============================================================
+           CARDS POR FORMA DE PAGAMENTO
+           ============================================================ */
+        .grid-pagamentos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .pagamento-card {
+            padding: 18px 20px;
+            border: 1px solid var(--borda);
+            border-top: 5px solid var(--cor, var(--verde));
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 12px 35px -26px rgba(15, 23, 42, 0.4);
+        }
+
+        .pagamento-card .cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .pagamento-card .forma {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .pagamento-card .forma .icone {
+            font-size: 1.2rem;
+        }
+
+        .pagamento-card .quantidade {
+            padding: 3px 8px;
+            border-radius: 999px;
+            color: var(--cor, #475569);
+            background: #f8fafc;
+            font-size: 0.74rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pagamento-card .total {
+            color: var(--cor, var(--texto));
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .pagamento-card .geral {
+            margin-top: 5px;
+            color: var(--texto-suave);
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           TABELA DETALHADA
+           ============================================================ */
+        .painel {
+            overflow: hidden;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: var(--branco);
+            box-shadow: var(--sombra);
+        }
+
+        .painel-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .painel-titulo h2 {
+            margin: 0;
+            font-size: 1.08rem;
+        }
+
+        .painel-titulo span {
+            color: var(--texto-suave);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .tabela-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 13px 20px;
+            border-bottom: 1px solid var(--borda);
+            color: var(--texto-suave);
+            background: #f8fafc;
+            font-size: 0.75rem;
+            letter-spacing: 0.06em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        tbody td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .forma-nome {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+        }
+
+        .centro {
+            text-align: center;
+        }
+
+        .num {
+            text-align: right;
+        }
+
+        .valor {
+            color: var(--verde-escuro);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        tfoot td {
+            padding: 17px 20px;
+            border-top: 2px solid var(--borda);
+            background: #f8fafc;
+            font-weight: 800;
+        }
+
+        tfoot .total {
+            color: var(--verde-escuro);
+            font-size: 1.04rem;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .observacao {
+            margin: 14px 2px 0;
+            color: var(--texto-suave);
+            font-size: 0.8rem;
+        }
+
+        /* ============================================================
+           BOTÕES
+           ============================================================ */
+        .acoes-fim {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.45);
+        }
+
+        .btn-azul {
+            background: var(--azul);
+        }
+
+        .btn-azul:hover {
+            background: var(--azul-escuro);
+        }
+
+        .btn-roxo {
+            background: #7c3aed;
+        }
+
+        .btn-roxo:hover {
+            background: #6d28d9;
+        }
+
+        .btn-claro {
+            border: 1px solid var(--borda);
+            color: #334155;
+            background: #fff;
+        }
+
+        .btn-claro:hover {
+            background: #f8fafc;
+        }
+
+        /* ============================================================
+           FILTROS DE PERÍODO
+           ============================================================ */
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: #fff;
+            box-shadow: var(--sombra);
+        }
+
+        .filtros-botoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-filtro {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border: 1px solid var(--borda);
+            border-radius: 999px;
+            color: #334155;
+            background: #f8fafc;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .btn-filtro:hover {
+            background: #eef2ff;
+            border-color: #93c5fd;
+        }
+
+        .btn-filtro.ativo {
+            color: #fff;
+            background: var(--azul);
+            border-color: var(--azul);
+            box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.65);
+        }
+
+        .filtros-datas {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .filtros-datas label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--texto-suave);
+        }
+
+        .filtros-datas input[type="date"] {
+            padding: 6px 8px;
+            border: 1px solid var(--borda);
+            border-radius: 9px;
+            font: inherit;
+            font-size: 0.76rem;
+        }
+
+        .btn-aplicar {
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.76rem;
+        }
+
+        .filtros-info {
+            flex-basis: 100%;
+            margin: 0;
+            padding-top: 8px;
+            border-top: 1px dashed var(--borda);
+            color: var(--texto-suave);
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .link-limpar {
+            color: var(--azul);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        /* ============================================================
+           RESPONSIVIDADE
+           ============================================================ */
+        @media (max-width: 800px) {
+            .topo,
+            .caixa-hero {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .caixa-hero .valor {
+                text-align: left;
+            }
+
+            .grid-pagamentos {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .container {
+                width: min(1280px, calc(100% - 22px));
+                padding-top: 20px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                border-radius: 15px;
+                font-size: 26px;
+            }
+
+            .caixa-hero {
+                padding: 21px;
+            }
+
+            .painel-titulo {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px;
+            }
+
+            .acoes-fim,
+            .acoes-fim .btn {
+                width: 100%;
+            }
+        }
+    
+        /* ============================================================
+           BADGE DO SISTEMA (cabeçalho)
+           ============================================================ */
+        .topo-direita {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .sistema-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0;
+            padding: 8px 14px;
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            background: #f8fafc;
+            line-height: 1.15;
+            flex-shrink: 0;
+        }
+
+        .sistema-nome {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--texto);
+        }
+
+        .sistema-dev {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--texto-suave);
+        }
+
+        @media (max-width: 640px) {
+            .topo-direita {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .sistema-badge {
+                align-items: center;
+            }
+        }
+
+        /* ============================================================
+           LAYOUT COM MENU LATERAL
+           ============================================================ */
+        .layout-principal {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .menu-lateral {
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .menu-navegacao {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto);
+            background: #fff;
+            border: 1px solid var(--borda);
+            transition: all 0.18s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateX(4px);
+            border-color: var(--azul);
+            background: var(--azul-claro);
+        }
+
+        .menu-item.ativo {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-icone {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .menu-texto {
+            flex: 1;
+        }
+
+        .conteudo-principal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .filtros-datas {
+                justify-content: flex-start;
+            }
+
+            .layout-principal {
+                flex-direction: column;
+            }
+
+            .menu-lateral {
+                width: 100%;
+                position: static;
+                top: auto;
+            }
+
+            .menu-navegacao {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu-item {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .menu-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+        /* ============================================================
+           CAIXA: FORMULÁRIOS, STATUS E HISTÓRICO
+           ============================================================ */
+        .painel-espacado {
+            margin-top: 20px;
+        }
+
+        .form-caixa,
+        .form-abertura {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 22px 24px 26px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo label {
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .campo input,
+        .campo textarea {
+            width: 100%;
+            max-width: 360px;
+            padding: 11px 13px;
+            border: 1px solid var(--borda);
+            border-radius: 11px;
+            color: var(--texto);
+            background: #fff;
+            font: inherit;
+            font-size: 0.95rem;
+        }
+
+        .campo textarea {
+            max-width: 100%;
+            resize: vertical;
+        }
+
+        .campo input:focus,
+        .campo textarea:focus {
+            border-color: var(--azul);
+            outline: 2px solid #93c5fd;
+            outline-offset: 1px;
+        }
+
+        .campo small {
+            color: var(--texto-suave);
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .form-caixa .btn,
+        .form-abertura .btn {
+            align-self: flex-start;
+        }
+
+        .caixa-fechado {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            padding: 12px 12px;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            text-align: center;
+            background: #fff;
+            box-shadow: var(--sombra);
+        }
+
+        .caixa-fechado .icone {
+            font-size: 2.6rem;
+            line-height: 1;
+        }
+
+        .caixa-fechado h2 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .caixa-fechado p {
+            max-width: 520px;
+            margin: 0;
+            color: var(--texto-suave);
+            font-size: 0.92rem;
+        }
+
+        .form-abertura {
+            align-items: center;
+            width: 100%;
+            max-width: 360px;
+            padding: 12px 0 0;
+        }
+
+        .form-abertura .campo {
+            align-items: center;
+            width: 100%;
+        }
+
+        .form-abertura .campo input {
+            text-align: center;
+        }
+
+        .form-abertura .campo small {
+            text-align: center;
+        }
+
+        .form-abertura .btn {
+            align-self: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .badge.ok {
+            color: #166534;
+            background: var(--verde-claro);
+        }
+
+        .badge.sobra {
+            color: #9a3412;
+            background: var(--laranja-claro);
+        }
+
+        .badge.falta {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+        }
+
+        .vazio {
+            padding: 26px 20px;
+            color: var(--texto-suave);
+            text-align: center;
+            font-weight: 600;
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% set pagina_descricao = "Abertura, fechamento e conferência do dinheiro do caixa." %}
+        {% include '_cabecalho.html' %}
+
+        
+<div class="layout-principal">
+    <!-- Menu lateral de navegação -->
+    {% include 'menu.html' %}
+
+    <main class="conteudo-principal">
+
+
+        <!-- Mensagens -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                <div class="mensagens" role="status">
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if caixa_aberto %}
+            <!-- Resumo do caixa aberto -->
+            <section class="caixa-hero" aria-label="Resumo do caixa aberto">
+                <div class="descricao">
+                    <div class="icone" aria-hidden="true">🟢</div>
+                    <div>
+                        <h2>Caixa aberto</h2>
+                        <p>
+                            Aberto em {{ caixa_aberto.aberto_em|data_br }}
+                            {% if caixa_aberto.operador %} · Operador: {{ caixa_aberto.operador }}{% endif %}
+                            · {{ quantidade_vendas }} venda(s) registrada(s)
+                        </p>
+                    </div>
+                </div>
+                <div class="valor">
+                    <span>Total vendido neste caixa</span>
+                    <strong>{{ total_vendas|moeda }}</strong>
+                </div>
+            </section>
+
+            <!-- Indicadores do caixa -->
+            <section class="grid-pagamentos" aria-label="Indicadores do caixa">
+                <article class="pagamento-card" style="--cor: #16a34a;">
+                    <div class="cabecalho">
+                        <span class="forma">
+                            <span class="icone" aria-hidden="true">💵</span>
+                            Fundo de troco
+                        </span>
+                    </div>
+                    <div class="total">{{ caixa_aberto.valor_inicial|moeda }}</div>
+                    <div class="geral">Valor informado na abertura</div>
+                </article>
+
+                <article class="pagamento-card" style="--cor: #0d9488;">
+                    <div class="cabecalho">
+                        <span class="forma">
+                            <span class="icone" aria-hidden="true">💰</span>
+                            Vendas em dinheiro
+                        </span>
+                    </div>
+                    <div class="total">{{ total_dinheiro|moeda }}</div>
+                    <div class="geral">Somente pagamentos em dinheiro</div>
+                </article>
+
+                <article class="pagamento-card" style="--cor: #2563eb;">
+                    <div class="cabecalho">
+                        <span class="forma">
+                            <span class="icone" aria-hidden="true">🧮</span>
+                            Dinheiro esperado
+                        </span>
+                    </div>
+                    <div class="total">{{ dinheiro_esperado|moeda }}</div>
+                    <div class="geral">Fundo de troco + vendas em dinheiro</div>
+                </article>
+
+                <article class="pagamento-card" style="--cor: #7c3aed;">
+                    <div class="cabecalho">
+                        <span class="forma">
+                            <span class="icone" aria-hidden="true">📊</span>
+                            Vendas totais
+                        </span>
+                    </div>
+                    <div class="total">{{ total_vendas|moeda }}</div>
+                    <div class="geral">{{ quantidade_vendas }} venda(s) no caixa</div>
+                </article>
+            </section>
+
+            <!-- Vendas por forma de pagamento -->
+            <section class="painel" aria-label="Vendas por forma de pagamento">
+                <div class="painel-titulo">
+                    <h2>💰 Vendas por forma de pagamento</h2>
+                    <span>Caixa aberto</span>
+                </div>
+
+                <div class="tabela-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Forma de pagamento</th>
+                                <th class="centro">Vendas</th>
+                                <th class="num">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in resumo %}
+                                <tr>
+                                    <td class="forma-nome">
+                                        {{ icones_pagamento.get(item.forma, '❔') }} {{ item.forma }}
+                                    </td>
+                                    <td class="centro">{{ item.quantidade }}</td>
+                                    <td class="num valor">{{ item.total|moeda }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>Total</td>
+                                <td class="centro">{{ quantidade_vendas }}</td>
+                                <td class="total">{{ total_vendas|moeda }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Formulário de fechamento -->
+            <section class="painel painel-espacado" aria-label="Fechar caixa">
+                <div class="painel-titulo">
+                    <h2>🔒 Fechar caixa</h2>
+                    <span>Confira o dinheiro da gaveta</span>
+                </div>
+
+                <form class="form-caixa" method="post" action="{{ url_for('fechar_caixa') }}">
+                    <div class="campo">
+                        <label for="valor_contado">💵 Dinheiro contado na gaveta</label>
+                        <input
+                            id="valor_contado"
+                            name="valor_contado"
+                            type="text"
+                            inputmode="decimal"
+                            placeholder="0,00"
+                            required
+                            autofocus
+                        >
+                        <small>
+                            Digite o total em dinheiro que está na gaveta,
+                            incluindo o fundo de troco.
+                        </small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="observacao">📝 Observação (opcional)</label>
+                        <textarea
+                            id="observacao"
+                            name="observacao"
+                            rows="2"
+                            maxlength="500"
+                            placeholder="Ex.: diferença por troco, sangria, etc."
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-azul">
+                        🔒 Confirmar fechamento
+                    </button>
+                </form>
+            </section>
+        {% else %}
+            <!-- Nenhum caixa aberto -->
+            <section class="caixa-fechado" aria-label="Caixa fechado">
+                <div class="icone" aria-hidden="true">🔒</div>
+                <h2>Nenhum caixa aberto</h2>
+                <p>
+                    Abra o caixa para registrar as vendas e conferir o dinheiro
+                    no fechamento.
+                </p>
+
+                <button type="button" class="btn btn-azul" style="padding:6px 12px; font-size:0.8rem;" onclick="document.getElementById('modal-abertura').style.display='flex'">
+                    🔓 Abrir caixa
+                </button>
+
+                <div id="modal-abertura" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); align-items:center; justify-content:center; z-index:1000;">
+                    <div style="background:#fff; padding:24px; border-radius:16px; max-width:400px; width:90%; position:relative;">
+                        <button type="button" onclick="document.getElementById('modal-abertura').style.display='none'" style="position:absolute; top:8px; right:12px; border:none; background:none; font-size:1.4rem; cursor:pointer;">✕</button>
+                        <form class="form-abertura" method="post" action="{{ url_for('abrir_caixa') }}">
+                    <div class="campo">
+                        <label for="operador">👤 Operador do dia</label>
+                        <input
+                            id="operador"
+                            name="operador"
+                            type="text"
+                            placeholder="Nome do operador"
+                            maxlength="100"
+                        >
+                        <small>
+                            Nome de quem está operando o caixa hoje.
+                        </small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="valor_inicial">💵 Fundo de troco (valor inicial)</label>
+                        <input
+                            id="valor_inicial"
+                            name="valor_inicial"
+                            type="text"
+                            inputmode="decimal"
+                            placeholder="0,00"
+                            value="0,00"
+                            required
+                            autofocus
+                        >
+                        <small>
+                            Dinheiro que já está na gaveta para dar troco.
+                            Pode deixar 0,00 se não houver.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-azul">
+                        🔓 Abrir caixa
+                    </button>
+                </form>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
+            </div>
+        </section>
+    </main>
+</div>
+</div>
+</body>
+</html>

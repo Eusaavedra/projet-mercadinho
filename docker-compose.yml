@@ -1,0 +1,7 @@
+services:
+  mercadinho:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mercadinho.db:/app/mercadinho.db

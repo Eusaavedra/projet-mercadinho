@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>📈 Estatísticas — {{ nome_empresa }}</title>
+    <style>
+        /* ============================================================
+           ESTILOS GERAIS
+           ============================================================ */
+        :root {
+            --verde: #16a34a;
+            --verde-escuro: #15803d;
+            --verde-claro: #dcfce7;
+            --azul: #2563eb;
+            --azul-escuro: #1d4ed8;
+            --azul-claro: #dbeafe;
+            --laranja: #f97316;
+            --laranja-claro: #ffedd5;
+            --vermelho-claro: #fee2e2;
+            --texto: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+            --raio: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            /* Fundo decorativo (folhas e ondas) agora vem de static/css/cabecalho.css. */
+        }
+
+.container {
+            width: min(1360px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 34px;
+        }
+
+        /* ============================================================
+           CABEÇALHO
+           ============================================================ */
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .marca {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            flex: 0 0 auto;
+            border-radius: 19px;
+            font-size: 31px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            box-shadow: 0 14px 28px -14px rgba(21, 128, 61, 0.75);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span {
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        .marca p {
+            margin: 5px 0 0;
+            color: var(--texto-suave);
+            font-size: 0.92rem;
+        }
+
+        /* ============================================================
+           MENSAGENS
+           ============================================================ */
+        .mensagens {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 14px 16px;
+            border: 1px solid;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 600;
+        }
+
+        .flash.sucesso {
+            color: #166534;
+            background: var(--verde-claro);
+            border-color: #86efac;
+        }
+
+        .flash.erro {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+            border-color: #fca5a5;
+        }
+
+        .flash.aviso {
+            color: #9a3412;
+            background: var(--laranja-claro);
+            border-color: #fdba74;
+        }
+
+        .flash.info {
+            color: #1e40af;
+            background: var(--azul-claro);
+            border-color: #93c5fd;
+        }
+
+        /* ============================================================
+           CARDS DE PERÍODO
+           ============================================================ */
+        .cards-periodos {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .periodo-card {
+            padding: 19px 20px;
+            border: 1px solid var(--borda);
+            border-top: 5px solid var(--cor, var(--azul));
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 12px 35px -26px rgba(15, 23, 42, 0.4);
+        }
+
+        .periodo-card .rotulo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--texto-suave);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .periodo-card .valor {
+            margin: 7px 0 3px;
+            color: var(--cor, var(--texto));
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .periodo-card .quantidade {
+            color: var(--texto-suave);
+            font-size: 0.77rem;
+            font-weight: 600;
+        }
+
+        /* ============================================================
+           CARDS DE GRÁFICOS
+           ============================================================ */
+        .grade-graficos {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .painel {
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: var(--branco);
+            box-shadow: var(--sombra);
+            overflow: hidden;
+        }
+
+        .painel-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .painel-titulo h2 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .painel-titulo span {
+            color: var(--texto-suave);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .grafico {
+            position: relative;
+            height: 350px;
+            padding: 18px 20px 22px;
+        }
+
+        .grafico.alto {
+            height: 400px;
+        }
+
+        .sem-dados {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 230px;
+            padding: 24px;
+            color: var(--texto-suave);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* ============================================================
+           BOTÕES
+           ============================================================ */
+        .acoes-fim {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.45);
+        }
+
+        .btn-azul {
+            background: var(--azul);
+        }
+
+        .btn-azul:hover {
+            background: var(--azul-escuro);
+        }
+
+        .btn-laranja {
+            background: var(--laranja);
+        }
+
+        .btn-laranja:hover {
+            background: #ea580c;
+        }
+
+        .btn-claro {
+            border: 1px solid var(--borda);
+            color: #334155;
+            background: #fff;
+        }
+
+        .btn-claro:hover {
+            background: #f8fafc;
+        }
+
+        /* ============================================================
+           FILTROS DE PERÍODO
+           ============================================================ */
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: #fff;
+            box-shadow: var(--sombra);
+        }
+
+        .filtros-botoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-filtro {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border: 1px solid var(--borda);
+            border-radius: 999px;
+            color: #334155;
+            background: #f8fafc;
+            font: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .btn-filtro:hover {
+            background: #eef2ff;
+            border-color: #93c5fd;
+        }
+
+        .btn-filtro.ativo {
+            color: #fff;
+            background: var(--azul);
+            border-color: var(--azul);
+            box-shadow: 0 8px 18px -10px rgba(37, 99, 235, 0.65);
+        }
+
+        .filtros-datas {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .filtros-datas label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--texto-suave);
+        }
+
+        .filtros-datas input[type="date"] {
+            padding: 6px 8px;
+            border: 1px solid var(--borda);
+            border-radius: 9px;
+            font: inherit;
+            font-size: 0.76rem;
+        }
+
+        .btn-aplicar {
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 0.76rem;
+        }
+
+        .filtros-info {
+            flex-basis: 100%;
+            margin: 0;
+            padding-top: 8px;
+            border-top: 1px dashed var(--borda);
+            color: var(--texto-suave);
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .link-limpar {
+            color: var(--azul);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .periodo-total {
+            margin: -6px 0 16px;
+            color: var(--texto-suave);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .periodo-total strong {
+            color: var(--verde-escuro);
+        }
+
+        /* ============================================================
+           RESPONSIVIDADE
+           ============================================================ */
+        @media (max-width: 950px) {
+            .cards-periodos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grade-graficos {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topo {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                width: min(1280px, calc(100% - 22px));
+                padding-top: 20px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                border-radius: 15px;
+                font-size: 26px;
+            }
+
+            .cards-periodos {
+                grid-template-columns: 1fr;
+            }
+
+            .painel-titulo {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .painel-titulo span {
+                text-align: left;
+            }
+
+            .acoes-fim,
+            .acoes-fim .btn {
+                width: 100%;
+            }
+        }
+    
+        /* ============================================================
+           BADGE DO SISTEMA (cabeçalho)
+           ============================================================ */
+        .topo-direita {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .sistema-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0;
+            padding: 8px 14px;
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            background: #f8fafc;
+            line-height: 1.15;
+            flex-shrink: 0;
+        }
+
+        .sistema-nome {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--texto);
+        }
+
+        .sistema-dev {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--texto-suave);
+        }
+
+        @media (max-width: 640px) {
+            .topo-direita {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .sistema-badge {
+                align-items: center;
+            }
+        }
+
+        /* ============================================================
+           LAYOUT COM MENU LATERAL
+           ============================================================ */
+        .layout-principal {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .menu-lateral {
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .menu-navegacao {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto);
+            background: #fff;
+            border: 1px solid var(--borda);
+            transition: all 0.18s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateX(4px);
+            border-color: var(--azul);
+            background: var(--azul-claro);
+        }
+
+        .menu-item.ativo {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-icone {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .menu-texto {
+            flex: 1;
+        }
+
+        .conteudo-principal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .filtros-datas {
+                justify-content: flex-start;
+            }
+
+            .layout-principal {
+                flex-direction: column;
+            }
+
+            .menu-lateral {
+                width: 100%;
+                position: static;
+                top: auto;
+            }
+
+            .menu-navegacao {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu-item {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .menu-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% set pagina_descricao = "Visão geral do faturamento e dos produtos mais vendidos." %}
+        {% include '_cabecalho.html' %}
+
+
+<div class="layout-principal">
+    <!-- Menu lateral de navegação -->
+    {% include 'menu.html' %}
+
+    <main class="conteudo-principal">
+
+
+        <!-- Mensagens -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                <div class="mensagens" role="status">
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Barra de filtros por período -->
+        <section class="filtros" aria-label="Filtro de período">
+            <div class="filtros-botoes">
+                <a
+                    class="btn-filtro {{ 'ativo' if periodo.periodo == 'hoje' else '' }}"
+                    href="{{ url_for('estatisticas', periodo='hoje') }}"
+                >📅 Hoje</a>
+                <a
+                    class="btn-filtro {{ 'ativo' if periodo.periodo == '7dias' else '' }}"
+                    href="{{ url_for('estatisticas', periodo='7dias') }}"
+                >📆 Últimos 7 dias</a>
+                <a
+                    class="btn-filtro {{ 'ativo' if periodo.periodo == 'mes' else '' }}"
+                    href="{{ url_for('estatisticas', periodo='mes') }}"
+                >🗓️ Este Mês</a>
+                <a
+                    class="btn-filtro {{ 'ativo' if periodo.periodo == 'todos' else '' }}"
+                    href="{{ url_for('estatisticas', periodo='todos') }}"
+                >📊 Todo o Período</a>
+            </div>
+
+            <form class="filtros-datas" method="get" action="{{ url_for('estatisticas') }}">
+                <input type="hidden" name="periodo" value="personalizado">
+                <label>
+                    De
+                    <input type="date" name="de" value="{{ periodo.de_input }}">
+                </label>
+                <label>
+                    Até
+                    <input type="date" name="ate" value="{{ periodo.ate_input }}">
+                </label>
+                <button type="submit" class="btn btn-azul btn-aplicar">✅ Aplicar</button>
+            </form>
+
+            <p class="filtros-info">
+                📊 Exibindo dados de: {{ periodo.descricao }}
+                {% if periodo.periodo != 'todos' %}
+                    · <a class="link-limpar" href="{{ url_for('estatisticas', periodo='todos') }}">🔄 Limpar Filtro</a>
+                {% endif %}
+            </p>
+        </section>
+
+        <!-- Totais do dia, semana, mês e histórico -->
+        <section class="cards-periodos" aria-label="Totais por período">
+            <article class="periodo-card" style="--cor: #16a34a;">
+                <div class="rotulo">📅 Hoje</div>
+                <div class="valor">{{ total_hoje['total']|moeda }}</div>
+                <div class="quantidade">{{ total_hoje['quantidade'] }} venda(s)</div>
+            </article>
+
+            <article class="periodo-card" style="--cor: #2563eb;">
+                <div class="rotulo">🗓️ Esta semana</div>
+                <div class="valor">{{ total_semana['total']|moeda }}</div>
+                <div class="quantidade">{{ total_semana['quantidade'] }} venda(s) desde segunda</div>
+            </article>
+
+            <article class="periodo-card" style="--cor: #f97316;">
+                <div class="rotulo">📆 Este mês</div>
+                <div class="valor">{{ total_mes['total']|moeda }}</div>
+                <div class="quantidade">{{ total_mes['quantidade'] }} venda(s) no mês</div>
+            </article>
+
+            <article class="periodo-card" style="--cor: #7c3aed;">
+                <div class="rotulo">💰 Total geral</div>
+                <div class="valor">{{ total_geral|moeda }}</div>
+                <div class="quantidade">Todo o histórico</div>
+            </article>
+        </section>
+
+        {% if tem_vendas_periodo %}
+            <!-- Total do período filtrado -->
+            <p class="periodo-total">
+                📊 Total do período ({{ periodo.descricao }}):
+                <strong>{{ total_periodo|moeda }}</strong>
+                · {{ quantidade_periodo }} venda(s)
+            </p>
+            <div class="grade-graficos">
+                <section class="painel">
+                    <div class="painel-titulo">
+                        <h2>🥧 Vendas por pagamento</h2>
+                        <span>Faturamento por forma</span>
+                    </div>
+                    <div class="grafico">
+                        <canvas id="graficoPagamentos" aria-label="Gráfico de vendas por forma de pagamento"></canvas>
+                    </div>
+                </section>
+
+                <section class="painel">
+                    <div class="painel-titulo">
+                        <h2>📊 Produtos mais vendidos</h2>
+                        <span>Top 10 por quantidade</span>
+                    </div>
+                    <div class="grafico">
+                        <canvas id="graficoMaisVendidos" aria-label="Gráfico de produtos mais vendidos"></canvas>
+                    </div>
+                </section>
+            </div>
+
+            <section class="painel">
+                <div class="painel-titulo">
+                    <h2>💰 Faturamento por produto</h2>
+                    <span>Top 10 por valor vendido</span>
+                </div>
+                <div class="grafico alto">
+                    <canvas id="graficoFaturamento" aria-label="Gráfico de faturamento por produto"></canvas>
+                </div>
+            </section>
+        {% else %}
+            <section class="painel">
+                <div class="sem-dados">
+                    ℹ️ Nenhuma venda registrada neste período.
+                </div>
+            </section>
+        {% endif %}
+
+    </main>
+</div>
+</div>
+
+    <!-- Dados calculados no backend, injetados como JSON válido -->
+    <script type="application/json" id="dados-graficos">
+        {{ dados_graficos|tojson }}
+    </script>
+
+    <!-- Biblioteca Chart.js usada para desenhar os gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        // Dados calculados no backend e convertidos para JSON pelo Jinja.
+        const dadosGraficos = JSON.parse(
+            document.getElementById("dados-graficos").textContent
+        );
+        const formatoMoeda = new Intl.NumberFormat("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+        if (typeof Chart !== "undefined") {
+            Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+            Chart.defaults.color = "#64748b";
+
+            // ----------------------------------------------------
+            // Gráfico de pizza: faturamento por forma de pagamento
+            // ----------------------------------------------------
+            const canvasPagamentos = document.getElementById("graficoPagamentos");
+            if (canvasPagamentos && dadosGraficos.pagamentos.labels.length > 0) {
+                new Chart(canvasPagamentos, {
+                    type: "pie",
+                    data: {
+                        labels: dadosGraficos.pagamentos.labels,
+                        datasets: [{
+                            data: dadosGraficos.pagamentos.valores,
+                            backgroundColor: dadosGraficos.pagamentos.cores,
+                            borderColor: "#ffffff",
+                            borderWidth: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: "bottom",
+                                labels: {
+                                    usePointStyle: true,
+                                    boxWidth: 9,
+                                    padding: 14
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (contexto) {
+                                        return `${contexto.label}: ${formatoMoeda.format(contexto.parsed)}`;
+                                    },
+                                    afterLabel: function (contexto) {
+                                        const quantidade = dadosGraficos.pagamentos.quantidades[contexto.dataIndex];
+                                        return `${quantidade} venda(s)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // ----------------------------------------------------
+            // Barras horizontais: produtos mais vendidos (quantidade)
+            // ----------------------------------------------------
+            const canvasMaisVendidos = document.getElementById("graficoMaisVendidos");
+            if (canvasMaisVendidos && dadosGraficos.mais_vendidos.labels.length > 0) {
+                new Chart(canvasMaisVendidos, {
+                    type: "bar",
+                    data: {
+                        labels: dadosGraficos.mais_vendidos.labels,
+                        datasets: [{
+                            label: "Unidades vendidas",
+                            data: dadosGraficos.mais_vendidos.valores,
+                            backgroundColor: "#2563eb",
+                            borderRadius: 7,
+                            maxBarThickness: 28
+                        }]
+                    },
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                grid: { color: "#f1f5f9" }
+                            },
+                            y: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // ----------------------------------------------------
+            // Barras verticais: faturamento por produto
+            // ----------------------------------------------------
+            const canvasFaturamento = document.getElementById("graficoFaturamento");
+            if (canvasFaturamento && dadosGraficos.faturamento.labels.length > 0) {
+                new Chart(canvasFaturamento, {
+                    type: "bar",
+                    data: {
+                        labels: dadosGraficos.faturamento.labels,
+                        datasets: [{
+                            label: "Faturamento",
+                            data: dadosGraficos.faturamento.valores,
+                            backgroundColor: "#16a34a",
+                            borderRadius: 8,
+                            maxBarThickness: 42
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (contexto) {
+                                        return `Faturamento: ${formatoMoeda.format(contexto.parsed.y)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    maxRotation: 35,
+                                    minRotation: 0,
+                                    autoSkip: false
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function (valor) {
+                                        return formatoMoeda.format(valor);
+                                    }
+                                },
+                                grid: { color: "#f1f5f9" }
+                            }
+                        }
+                    }
+                });
+            }
+        } else {
+            // Se o CDN do Chart.js não carregar, mostra uma mensagem amigável.
+            document.querySelectorAll(".grafico").forEach(function (elemento) {
+                elemento.innerHTML =
+                    '<div class="sem-dados">Não foi possível carregar os gráficos. ' +
+                    'Verifique a conexão com a internet e recarregue a página.</div>';
+            });
+        }
+    </script>
+</body>
+</html>

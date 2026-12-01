@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>🏪 {{ nome_empresa }} — {{ nome_sistema }}</title>
+    <style>
+        /* ============================================================
+           ESTILOS GERAIS
+           ============================================================ */
+        :root {
+            --verde: #16a34a;
+            --verde-escuro: #15803d;
+            --verde-claro: #dcfce7;
+            --azul: #2563eb;
+            --azul-escuro: #1d4ed8;
+            --azul-claro: #dbeafe;
+            --laranja: #f97316;
+            --laranja-claro: #ffedd5;
+            --vermelho: #dc2626;
+            --vermelho-claro: #fee2e2;
+            --texto: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+            --raio: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            /* Fundo decorativo (folhas e ondas) agora vem de static/css/cabecalho.css. */
+        }
+
+.container {
+            width: min(1360px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 34px;
+        }
+
+        /* ============================================================
+           CABEÇALHO E BOTÕES
+           ============================================================ */
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+    
+        .marca {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .topo-direita {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            margin-top:28; 
+        }
+
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            flex: 0 0 auto;
+            border-radius: 19px;
+            font-size: 31px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            box-shadow: 0 14px 28px -14px rgba(21, 128, 61, 0.75);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span {
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        .marca p {
+            margin: 5px 0 0;
+            color: var(--texto-suave);
+            font-size: 0.92rem;
+        }
+
+        /* ============================================================
+           LAYOUT COM MENU LATERAL
+           ============================================================ */
+        .layout-principal {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .menu-lateral {
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .menu-navegacao {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto);
+            background: #fff;
+            border: 1px solid var(--borda);
+            transition: all 0.18s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateX(4px);
+            border-color: var(--azul);
+            background: var(--azul-claro);
+        }
+
+        .menu-item.ativo {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-icone {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .menu-texto {
+            flex: 1;
+        }
+
+        .conteudo-principal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .layout-principal {
+                flex-direction: column;
+            }
+
+            .menu-lateral {
+                width: 100%;
+                position: static;
+                top: auto;
+            }
+
+            .menu-navegacao {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu-item {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .menu-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 17px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.45);
+        }
+
+        .btn-azul {
+            background: var(--azul);
+        }
+
+        .btn-azul:hover {
+            background: var(--azul-escuro);
+        }
+
+        .btn-verde {
+            background: var(--verde);
+        }
+
+        .btn-verde:hover {
+            background: var(--verde-escuro);
+        }
+
+        .btn-laranja {
+            background: var(--laranja);
+        }
+
+        .btn-laranja:hover {
+            background: #ea580c;
+        }
+
+        .btn-roxo {
+            background: #7c3aed;
+        }
+
+        .btn-roxo:hover {
+            background: #6d28d9;
+        }
+
+        .btn-teal {
+            background: #0d9488;
+        }
+
+        .btn-teal:hover {
+            background: #0f766e;
+        }
+
+        /* ============================================================
+           MENSAGENS DE SUCESSO / ERRO / AVISO
+           ============================================================ */
+        .mensagens {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 14px 16px;
+            border: 1px solid;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 600;
+        }
+
+        .flash.sucesso {
+            color: #166534;
+            background: var(--verde-claro);
+            border-color: #86efac;
+        }
+
+        .flash.erro {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+            border-color: #fca5a5;
+        }
+
+        .flash.aviso {
+            color: #9a3412;
+            background: var(--laranja-claro);
+            border-color: #fdba74;
+        }
+
+        .flash.info {
+            color: #1e40af;
+            background: var(--azul-claro);
+            border-color: #93c5fd;
+        }
+
+        /* ============================================================
+           CARDS DE RESUMO
+           ============================================================ */
+        .painel-resumo {
+            display: grid;
+            grid-template-columns: 1.55fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .card-total {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 24px 26px;
+            border-radius: var(--raio);
+            color: #fff;
+            background: linear-gradient(135deg, #15803d, #22c55e);
+            box-shadow: 0 20px 45px -20px rgba(22, 163, 74, 0.62);
+        }
+
+        .card-total .icone {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            flex: 0 0 auto;
+            border-radius: 18px;
+            font-size: 29px;
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .card-total span {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .card-total strong {
+            display: block;
+            margin: 4px 0 1px;
+            font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+            letter-spacing: -0.04em;
+        }
+
+        .card-total small {
+            opacity: 0.84;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 24px 26px;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: var(--branco);
+            box-shadow: var(--sombra);
+        }
+
+        .card-info .rotulo {
+            color: var(--texto-suave);
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .card-info .numero {
+            margin: 4px 0 2px;
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .card-info small {
+            color: var(--texto-suave);
+        }
+
+        /* ============================================================
+           ALERTA DE ESTOQUE BAIXO
+           ============================================================ */
+        .alerta-estoque {
+            margin-bottom: 20px;
+            padding: 20px 22px;
+            border: 1px solid #fdba74;
+            border-left: 6px solid var(--laranja);
+            border-radius: 16px;
+            background: linear-gradient(135deg, #fff7ed, #ffedd5);
+        }
+
+        .alerta-cabecalho {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+        }
+
+        .alerta-cabecalho .icone {
+            font-size: 1.65rem;
+            line-height: 1;
+        }
+
+        .alerta-cabecalho h2 {
+            margin: 0;
+            color: #9a3412;
+            font-size: 1.02rem;
+        }
+
+        .alerta-cabecalho p {
+            margin: 3px 0 0;
+            color: #c2410c;
+            font-size: 0.86rem;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .chip-estoque {
+            padding: 7px 11px;
+            border: 1px solid #fed7aa;
+            border-radius: 999px;
+            color: #9a3412;
+            background: #fff;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .chip-estoque b {
+            margin-left: 4px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            color: #fff;
+            background: var(--laranja);
+        }
+
+        /* ============================================================
+           PAINEL E TABELA DE PRODUTOS
+           ============================================================ */
+        .painel {
+            overflow: hidden;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: var(--branco);
+            box-shadow: var(--sombra);
+        }
+
+        .painel-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .painel-titulo h2 {
+            margin: 0;
+            font-size: 1.08rem;
+        }
+
+        .painel-titulo span {
+            color: var(--texto-suave);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .tabela-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 720px;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--borda);
+            color: var(--texto-suave);
+            background: #f8fafc;
+            font-size: 0.75rem;
+            letter-spacing: 0.06em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        tbody td {
+            padding: 16px 18px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .id {
+            color: var(--texto-suave);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .nome {
+            font-weight: 700;
+        }
+
+        .num {
+            text-align: right;
+        }
+
+        .centro {
+            text-align: center;
+        }
+
+        .direita {
+            text-align: right;
+        }
+
+        .preco {
+            color: var(--verde-escuro);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            justify-content: center;
+            min-width: 66px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 0.79rem;
+            font-weight: 800;
+        }
+
+        .badge.ok {
+            color: #166534;
+            background: var(--verde-claro);
+        }
+
+        .badge.baixo {
+            color: #9a3412;
+            background: var(--laranja-claro);
+        }
+
+        /* ============================================================
+           AÇÕES DENTRO DA TABELA (VENDER, EDITAR E EXCLUIR)
+           ============================================================ */
+        .acoes-produto {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .form-excluir {
+            margin: 0;
+        }
+
+        .btn-mini {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 8px 11px;
+            border: 0;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 0.79rem;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.16s ease, transform 0.16s ease;
+        }
+
+        .btn-mini:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-vender {
+            color: #fff;
+            background: var(--azul);
+        }
+
+        .btn-vender:hover {
+            background: var(--azul-escuro);
+        }
+
+        .btn-editar {
+            color: #1e40af;
+            background: var(--azul-claro);
+        }
+
+        .btn-editar:hover {
+            background: #bfdbfe;
+        }
+
+        .btn-excluir {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+        }
+
+        .btn-excluir:hover {
+            background: #fecaca;
+        }
+
+        .btn-mini:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ============================================================
+           ESTADO VAZIO E RODAPÉ
+           ============================================================ */
+        .vazio {
+            padding: 55px 24px;
+            text-align: center;
+        }
+
+        .vazio .icone {
+            display: block;
+            font-size: 3rem;
+        }
+
+        .vazio h3 {
+            margin: 12px 0 4px;
+        }
+
+        .vazio p {
+            margin: 0 0 18px;
+            color: var(--texto-suave);
+        }
+
+        footer {
+            padding: 26px 0 6px;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        /* ============================================================
+           BARRA DE BUSCA DE PRODUTOS
+           ============================================================ */
+        .busca {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .busca-icone {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .busca input {
+            width: 100%;
+            padding: 15px 18px 15px 46px;
+            border: 1px solid var(--borda);
+            border-radius: 16px;
+            color: var(--texto);
+            background: #fff;
+            font: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px -18px rgba(15, 23, 42, 0.35);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .busca input:focus {
+            outline: none;
+            border-color: var(--azul);
+            box-shadow: 0 0 0 4px #bfdbfe;
+        }
+
+        .sem-resultado {
+            display: none;
+            padding: 28px 20px;
+            text-align: center;
+            color: var(--texto-suave);
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+        @media (max-width: 640px) {
+            .topo {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .painel-resumo {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+
+        @media (max-width: 560px) {
+            .container {
+                width: min(1280px, calc(100% - 22px));
+                padding-top: 20px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                border-radius: 15px;
+                font-size: 26px;
+            }
+
+            .card-total {
+                align-items: flex-start;
+                padding: 21px;
+            }
+
+            .card-total .icone {
+                width: 48px;
+                height: 48px;
+                border-radius: 14px;
+                font-size: 24px;
+            }
+
+            .painel-titulo {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px;
+            }
+        }
+    
+        /* ============================================================
+           BADGE DO SISTEMA (cabeçalho)
+           ============================================================ */
+        .topo-direita {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .sistema-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0;
+            padding: 8px 14px;
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            background: #f8fafc;
+            line-height: 1.15;
+            flex-shrink: 0;
+        }
+
+        .sistema-nome {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--texto);
+        }
+
+        .sistema-dev {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--texto-suave);
+        }
+
+        @media (max-width: 640px) {
+            .topo-direita {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .sistema-badge {
+                align-items: center;
+            }
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% set pagina_descricao = "Consulte e gerencie os produtos do estoque." %}
+        {% include '_cabecalho.html' %}
+
+
+<div class="layout-principal">
+    <!-- Menu lateral de navegação -->
+    {% include 'menu.html' %}
+
+    <main class="conteudo-principal">
+
+
+        <!-- Mensagens enviadas pelo backend (sucesso, erro ou aviso) -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                <div class="mensagens" role="status">
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Barra de busca de produtos (filtro em tempo real, sem botões) -->
+        <section class="busca" aria-label="Buscar produto">
+            <span class="busca-icone" aria-hidden="true">🔍</span>
+            <input
+                type="search"
+                id="busca-produto"
+                placeholder="Buscar produto por nome ou código..."
+                autocomplete="off"
+                aria-label="Buscar produto por nome ou código de barras"
+            >
+        </section>
+
+        <!-- Alerta de produtos com 5 unidades ou menos -->
+        {% if baixo_estoque %}
+            <section class="alerta-estoque" aria-label="Alerta de estoque baixo">
+                <div class="alerta-cabecalho">
+                    <span class="icone" aria-hidden="true">⚠️</span>
+                    <div>
+                        <h2>Alerta de estoque baixo</h2>
+                        <p>Estes produtos possuem {{ limite_estoque }} unidades ou menos. Considere repor o estoque.</p>
+                    </div>
+                </div>
+                <div class="chips">
+                    {% for produto in baixo_estoque %}
+                        <span class="chip-estoque">
+                            {{ produto.nome }} <b>{{ produto.quantidade }}</b>
+                        </span>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <!-- Tabela de produtos com ações de vender, editar e excluir -->
+        <section class="painel" aria-label="Produtos cadastrados">
+            <div class="painel-titulo">
+                <h2>📦 Produtos em estoque</h2>
+                <span>{{ total_produtos }} produto(s)</span>
+            </div>
+
+            {% if produtos %}
+                    <nav class="paginacao" aria-label="Paginação dos produtos em estoque">
+                        {% if pagina > 1 %}
+                            <a class="btn-pagina" href="{{ url_for('estoque', pagina=pagina - 1) }}">← Anterior</a>
+                        {% else %}
+                            <span class="btn-pagina desabilitado">← Anterior</span>
+                        {% endif %}
+
+                        <span class="pagina-atual">
+                            Página {{ pagina }} de {{ total_paginas }}
+                            ({{ total_produtos }} {{ 'produto' if total_produtos == 1 else 'produtos' }})
+                        </span>
+
+                        {% if pagina < total_paginas %}
+                            <a class="btn-pagina" href="{{ url_for('estoque', pagina=pagina + 1) }}">Próxima →</a>
+                        {% else %}
+                            <span class="btn-pagina desabilitado">Próxima →</span>
+                        {% endif %}
+                    </nav>
+                <div class="tabela-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th class="num">Código de Barras</th>
+                                <th class="num">Preço de venda</th>
+                                <th class="centro">Estoque</th>
+                                <th class="direita">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produto in produtos %}
+                                <tr data-busca="{{ (produto.nome ~ ' ' ~ (produto.codigo_barras or ''))|lower }}">
+                                    <td class="id">#{{ produto.id }}</td>
+                                    <td class="nome">{{ produto.nome }}</td>
+                                    <td class="num">{{ produto.codigo_barras or '' }}</td>
+                                    <td class="num preco">{{ produto.preco_venda|moeda }}</td>
+                                    <td class="centro">
+                                        <span class="badge {{ 'baixo' if produto.quantidade <= limite_estoque else 'ok' }}">
+                                            {{ produto.quantidade }} un.
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="acoes-produto">
+                                            {#
+                                            {% if produto.quantidade > 0 %}
+                                                <a
+                                                    class="btn-mini btn-vender"
+                                                    href="{{ url_for('vender', produto_id=produto.id) }}"
+                                                >
+                                                    🛒 Vender
+                                                </a>
+                                            {% else %}
+                                                <button class="btn-mini btn-vender" type="button" disabled>
+                                                    🛒 Vender
+                                                </button>
+                                            {% endif %}
+
+                                            {#
+                                            <form
+                                                class="form-excluir"
+                                                action="{{ url_for('excluir_produto', produto_id=produto.id) }}"
+                                                method="post"
+                                                onsubmit="return confirm('Tem certeza que deseja excluir este produto?');"
+                                            >
+                                                <button class="btn-mini btn-excluir" type="submit">
+                                                    ❌ Excluir
+                                                </button>
+                                            </form>
+                                            #}
+
+                                            <a
+                                                class="btn-mini btn-editar"
+                                                href="{{ url_for('editar_produto', produto_id=produto.id) }}"
+                                            >
+                                                ✏️ Editar
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            <tr id="sem-resultado" class="sem-resultado-linha" style="display: none;">
+                                <td colspan="6" class="sem-resultado">
+                                    🔍 Nenhum produto encontrado para a busca.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="vazio">
+                    <span class="icone" aria-hidden="true">🛒</span>
+                    <h3>Nenhum produto cadastrado</h3>
+                    <p>Cadastre o primeiro produto para começar a vender.</p>
+                    <a class="btn btn-azul" href="{{ url_for('cadastrar') }}">➕ Novo Produto</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <script>
+            // Busca em tempo real: filtra os produtos pelo nome ou código.
+            const campoBusca = document.getElementById("busca-produto");
+            const linhasProdutos = document.querySelectorAll("tbody tr[data-busca]");
+            const linhaSemResultado = document.getElementById("sem-resultado");
+
+            function filtrarProdutos() {
+                const termo = (campoBusca.value || "").trim().toLowerCase();
+                let visiveis = 0;
+
+                linhasProdutos.forEach(function (linha) {
+                    const texto = linha.getAttribute("data-busca") || "";
+                    const mostrar = termo === "" || texto.indexOf(termo) !== -1;
+                    linha.style.display = mostrar ? "" : "none";
+                    if (mostrar) {
+                        visiveis += 1;
+                    }
+                });
+
+                if (linhaSemResultado) {
+                    linhaSemResultado.style.display =
+                        termo !== "" && visiveis === 0 ? "" : "none";
+                }
+            }
+
+            if (campoBusca) {
+                campoBusca.addEventListener("input", filtrarProdutos);
+            }
+        </script>
+
+    </main>
+</div>
+
+        <footer>💾 Dados salvos localmente no arquivo mercadinho.db</footer>
+    </div>
+</body>
+</html>

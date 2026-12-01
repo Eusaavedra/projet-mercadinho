@@ -1,0 +1,54 @@
+{#
+    CABEÇALHO PADRÃO DO SISTEMA
+    ---------------------------
+    Incluído em todas as telas com: {% include '_cabecalho.html' %}
+
+    Variáveis que ele usa:
+      - icone_empresa, nome_empresa, nome_sistema : vêm do context processor do app.py
+      - caixa_aberto  : opcional; se existir e tiver operador, mostra o operador
+      - pagina_descricao : opcional; texto curto da tela, definido com
+                           {% set pagina_descricao = "..." %} antes do include
+
+    Os estilos deste cabeçalho ficam em static/css/cabecalho.css,
+    na seção "CABEÇALHO PADRÃO DO SISTEMA".
+#}
+<header class="cabecalho">
+    <div class="cabecalho-marca">
+        <div class="cabecalho-logo" aria-hidden="true">{{ icone_empresa }}</div>
+        <div class="cabecalho-texto">
+            <h1>{{ nome_empresa }}</h1>
+
+            <p class="cabecalho-sub">
+                Sistema de Controle de Vendas
+                <span class="cabecalho-divisor" aria-hidden="true"></span>
+                <strong>{{ nome_sistema }}</strong>
+                {% if caixa_aberto and caixa_aberto.operador %}
+                    <span class="cabecalho-divisor" aria-hidden="true"></span>
+                    <span class="cabecalho-operador">Operador: {{ caixa_aberto.operador }}</span>
+                {% endif %}
+            </p>
+
+            {% if pagina_descricao %}
+                <p class="cabecalho-descricao">{{ pagina_descricao }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="cabecalho-sistema" aria-label="{{ nome_sistema }} — Sistema de Controle de Vendas">
+        <svg class="cabecalho-sistema-icone" viewBox="0 0 60 50" aria-hidden="true">
+            <g fill="none" stroke="#1e40af" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7h8l6 27h31l7-18H15"/>
+            </g>
+            <circle cx="25" cy="43" r="4.2" fill="#16a34a"/>
+            <circle cx="43" cy="43" r="4.2" fill="#16a34a"/>
+            <rect x="22" y="19" width="9" height="8" rx="1.6" fill="#22c55e" opacity=".8"/>
+            <rect x="34" y="19" width="9" height="8" rx="1.6" fill="#4ade80" opacity=".8"/>
+        </svg>
+        <div class="cabecalho-sistema-texto">
+            <span class="cabecalho-sistema-nome">
+                <span class="venda">Venda</span><span class="facil">Fácil</span> 
+            </span>
+            <span class="cabecalho-sistema-tagline">Sistema de Controle de Vendas</span>
+        </div>
+    </div>
+</header>

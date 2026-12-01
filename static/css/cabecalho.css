@@ -1,0 +1,236 @@
+/* ============================================================
+   ESTILOS GLOBAIS COMPARTILHADOS
+   Fundo decorativo (folhas no topo e ondas verdes embaixo)
+   usado por todas as telas do sistema.
+   ============================================================ */
+
+html {
+    background-color: #f5f9fc;
+}
+
+body {
+    background-color: #f5f9fc;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 360'%3E%3Cpath fill='%2386efac' opacity='.35' d='M480 0c-80 10-150 60-180 150 90-10 160-60 180-150z'/%3E%3Cpath fill='%234ade80' opacity='.3' d='M480 40c-70 25-120 80-135 160 80-25 130-80 135-160z'/%3E%3Cpath fill='%2322c55e' opacity='.22' d='M470 110c-55 30-90 78-95 145 60-30 92-78 95-145z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 260' preserveAspectRatio='none'%3E%3Cpath fill='%23a7f3d0' opacity='.55' d='M0 150c120-60 210 60 340 40 130-20 200-130 320-120 120 10 180 90 240 100v90H0z'/%3E%3Cpath fill='%2322c55e' opacity='.85' d='M0 200c140-60 230 50 380 25 150-25 240-135 360-125 90 8 130 60 160 80v80H0z'/%3E%3Cpath fill='%2316a34a' d='M0 235c150-40 260 35 420 15 160-20 240-90 340-85 60 3 100 30 140 45v50H0z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath fill='%23dcfce7' d='M600 120c-80-30-140 30-220 15-80-15-120-75-190-65-70 10-130 50-190 60v70h600z'/%3E%3Cpath fill='%23bbf7d0' opacity='.85' d='M600 160c-80-20-130 25-210 15-80-10-120-55-190-45-70 10-130 45-200 55v15h600z'/%3E%3C/svg%3E"),
+        radial-gradient(circle at 8% 0%, rgba(59, 130, 246, 0.1), transparent 30%),
+        radial-gradient(circle at 92% 6%, rgba(34, 197, 94, 0.14), transparent 32%);
+    background-repeat: no-repeat;
+    background-position:
+        right -60px top -40px,
+        left bottom,
+        right bottom,
+        center,
+        center;
+    background-size:
+        420px auto,
+        70% 210px,
+        45% 160px,
+        100% 100%,
+        100% 100%;
+    background-attachment: fixed;
+}
+
+/* ============================================================
+   CABEÇALHO PADRÃO DO SISTEMA (compartilhado)
+   Usado por todas as telas através de templates/_cabecalho.html.
+   ============================================================ */
+
+.cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+}
+
+.cabecalho-marca {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.cabecalho-logo {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    flex: 0 0 auto;
+    border-radius: 22px;
+    font-size: 42px;
+    line-height: 1;
+    background: linear-gradient(145deg, #22c55e, #15803d);
+    box-shadow: 0 16px 30px -16px rgba(21, 128, 61, 0.85);
+}
+
+/* Especificidade maior que o "h1" solto das telas antigas. */
+.cabecalho h1 {
+    margin: 0;
+    color: #0f172a;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.cabecalho-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 7px 0 0;
+    color: #475569;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.cabecalho-divisor {
+    width: 1px;
+    height: 14px;
+    margin: 0 11px;
+    background: #cbd5e1;
+}
+
+.cabecalho-sub strong {
+    color: #0f766e;
+    font-weight: 700;
+}
+
+.cabecalho-operador {
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* Descrição curta da tela (opcional, definida em cada template). */
+.cabecalho-descricao {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 0.83rem;
+    font-weight: 500;
+}
+
+/* Marca VendaFácil no canto direito. */
+.cabecalho-sistema {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.cabecalho-sistema-icone {
+    width: 66px;
+    height: 54px;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 10px 16px rgba(37, 99, 235, 0.18));
+}
+
+.cabecalho-sistema-texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.cabecalho-sistema-nome {
+    font-size: clamp(1.5rem, 2.1vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+}
+
+.cabecalho-sistema-nome .venda {
+    color: #1e40af;
+}
+
+.cabecalho-sistema-nome .facil {
+    color: #16a34a;
+}
+
+.cabecalho-sistema-tagline {
+    margin-top: 5px;
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cabecalho-sistema {
+        align-self: flex-start;
+    }
+
+    .cabecalho-sub {
+        display: block;
+        line-height: 1.5;
+    }
+
+    .cabecalho-divisor {
+        display: none;
+    }
+
+    .cabecalho-sub strong,
+    .cabecalho-operador {
+        display: block;
+    }
+}
+
+/* ============================================================
+   PAGINAÇÃO (histórico de vendas, estoque e histórico de caixa)
+   ============================================================ */
+
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 24px;
+    border-top: 1px solid var(--borda);
+}
+
+.btn-pagina {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    padding: 10px 16px;
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--texto);
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.btn-pagina:hover {
+    background: #f8fafc;
+    border-color: var(--azul);
+}
+
+.btn-pagina.desabilitado {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pagina-atual {
+    color: var(--texto-suave);
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .paginacao {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-pagina {
+        width: 100%;
+    }
+}

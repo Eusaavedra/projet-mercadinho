@@ -1,0 +1,33 @@
+<!-- Menu lateral compartilhado. Altere aqui e todas as telas que incluem este arquivo recebem a mudanca. -->
+<aside class="menu-lateral">
+    <nav class="menu-navegacao" aria-label="Menu principal">
+        <a class="menu-item {% if request.endpoint == 'atendimento' %}ativo{% endif %}" href="{{ url_for('atendimento') }}">
+            <span class="menu-icone">🧾</span>
+            <span class="menu-texto">Atendimento</span>
+        </a>
+        <a class="menu-item {% if request.endpoint == 'cadastrar' %}ativo{% endif %}" href="{{ url_for('cadastrar') }}">
+            <span class="menu-icone">➕</span>
+            <span class="menu-texto">Novo Produto</span>
+        </a>
+        <a class="menu-item {% if request.endpoint == 'estoque' %}ativo{% endif %}" href="{{ url_for('estoque') }}">
+            <span class="menu-icone">📦</span>
+            <span class="menu-texto">Estoque</span>
+        </a>
+        <a class="menu-item {% if request.endpoint in ('abrir_caixa','fechar_caixa') %}ativo{% endif %}" href="{{ url_for('fechar_caixa') }}">
+            <span class="menu-icone">💰</span>
+            <span class="menu-texto">Caixa</span>
+        </a>
+        <a class="menu-item {% if request.endpoint == 'historico_caixa' %}ativo{% endif %}" href="{{ url_for('historico_caixa') }}">
+            <span class="menu-icone">📚</span>
+            <span class="menu-texto">Histórico de Caixa</span>
+        </a>
+        <a class="menu-item {% if request.endpoint == 'vendas' %}ativo{% endif %}" href="{{ url_for('vendas') }}">
+            <span class="menu-icone">📈</span>
+            <span class="menu-texto">Relatório de Vendas</span>
+        </a>
+        <a class="menu-item {% if request.endpoint == 'estatisticas' %}ativo{% endif %}" href="{{ url_for('estatisticas') }}">
+            <span class="menu-icone">📉</span>
+            <span class="menu-texto">Estatísticas</span>
+        </a>
+    </nav>
+</aside>

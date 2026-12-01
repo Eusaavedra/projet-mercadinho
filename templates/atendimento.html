@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>🧾 Atendimento — {{ nome_empresa }}</title>
+    <style>
+        /* ============================================================
+           ESTILOS GERAIS
+           ============================================================ */
+        :root {
+            --verde: #16a34a;
+            --verde-escuro: #15803d;
+            --verde-claro: #dcfce7;
+            --azul: #2563eb;
+            --azul-escuro: #1d4ed8;
+            --azul-claro: #dbeafe;
+            --laranja: #f97316;
+            --laranja-claro: #ffedd5;
+            --vermelho: #dc2626;
+            --vermelho-claro: #fee2e2;
+            --teal: #0d9488;
+            --texto: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+            --raio: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            /* O fundo decorativo (folhas e ondas) vem do static/css/cabecalho.css */
+        }
+
+.container {
+            width: min(1360px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 34px;
+        }
+
+        /* ============================================================
+           CABEÇALHO
+           ============================================================ */
+        /* ------------------------------------------------------------
+           Cabeçalho local antigo (mantido comentado para referência).
+           O visual compartilhado agora fica em static/css/cabecalho.css,
+           na seção "CABEÇALHO PADRÃO DO SISTEMA".
+           ------------------------------------------------------------ */
+        /*
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+            margin-bottom: 26px;
+            flex-wrap: wrap;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 17px;
+        }
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 76px;
+            height: 76px;
+            flex: 0 0 auto;
+            border-radius: 22px;
+            font-size: 42px;
+            line-height: 1;
+            background: linear-gradient(145deg, #22c55e, #15803d);
+            box-shadow: 0 16px 30px -16px rgba(21, 128, 61, 0.85);
+        }
+
+        h1 {
+            margin: 0;
+            color: #0f172a;
+            font-size: clamp(1.5rem, 2.2vw, 2rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+
+        h1 span {
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        .marca-sub {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0;
+            margin: 7px 0 0;
+            color: #475569;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .marca-sub .marca-divisor {
+            width: 1px;
+            height: 14px;
+            margin: 0 11px;
+            background: #cbd5e1;
+        }
+
+        .marca-sub strong {
+            color: #0f766e;
+            font-weight: 700;
+        }
+
+        .marca-sub .operador {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        Marca do sistema (canto direito do cabeçalho):
+        .marca-sistema {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 0;
+        }
+
+        .marca-sistema-icone {
+            width: 66px;
+            height: 54px;
+            flex: 0 0 auto;
+            filter: drop-shadow(0 10px 16px rgba(37, 99, 235, 0.18));
+        }
+
+        .marca-sistema-texto {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
+        }
+
+        .marca-sistema-nome {
+            font-size: clamp(1.5rem, 2.1vw, 1.9rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+        }
+
+        .marca-sistema-nome .venda {
+            color: #1e40af;
+        }
+
+        .marca-sistema-nome .facil {
+            color: #16a34a;
+        }
+
+        .marca-sistema-tagline {
+            margin-top: 5px;
+            color: #334155;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+        */
+
+        /* ============================================================
+           MENSAGENS
+           ============================================================ */
+        .mensagens {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .flash {
+            padding: 13px 16px;
+            border: 1px solid;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 600;
+        }
+
+        .flash.sucesso {
+            color: #166534;
+            background: var(--verde-claro);
+            border-color: #86efac;
+        }
+
+        .flash.erro {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+            border-color: #fca5a5;
+        }
+
+        .flash.aviso {
+            color: #9a3412;
+            background: var(--laranja-claro);
+            border-color: #fdba74;
+        }
+
+        .flash.info {
+            color: #1e40af;
+            background: var(--azul-claro);
+            border-color: #93c5fd;
+        }
+
+        /* ============================================================
+           CAIXA DO LEITOR DE CÓDIGO
+           ============================================================ */
+        .leitor {
+            margin-bottom: 20px;
+            padding: 24px 26px;
+            border: 1px solid #99f6e4;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #f2fdfa, #d3fbf1);
+            box-shadow: 0 18px 44px -32px rgba(13, 148, 136, 0.9);
+        }
+
+        .leitor .titulo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            color: #115e59;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+        }
+
+        .leitor .titulo .icone {
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        .leitor-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .leitor-form input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #5eead4;
+            border-radius: 14px;
+            color: var(--texto);
+            background: #fff;
+            font: inherit;
+            font-size: 1.05rem;
+            font-weight: 500;
+            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        .leitor-form input::placeholder {
+            color: #94a3b8;
+            font-weight: 500;
+            letter-spacing: 0;
+        }
+
+        .leitor-form input:focus {
+            outline: none;
+            border-color: var(--teal);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
+        }
+
+        .leitor-form button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            flex: 0 1 auto;
+            min-width: 152px;
+            padding: 15px 24px;
+            border: 0;
+            border-radius: 14px;
+            color: #fff;
+            background: var(--teal);
+            font: inherit;
+            font-size: 1rem;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            box-shadow: 0 14px 26px -18px rgba(13, 148, 136, 0.9);
+            transition: background 0.16s ease, transform 0.16s ease;
+        }
+
+        .leitor-form button .icone {
+            font-size: 1.05em;
+            line-height: 1;
+        }
+
+        .leitor-form button:hover {
+            background: #0f766e;
+            transform: translateY(-1px);
+        }
+
+        .leitor-form button[value="buscar"] {
+            background: #14b8a6;
+        }
+
+        .leitor-form button[value="buscar"]:hover {
+            background: #0d9488;
+        }
+
+        .leitor .dica {
+            display: flex;
+            gap: 8px;
+            margin: 14px 0 0;
+            color: #0f766e;
+            font-size: 0.83rem;
+            font-weight: 600;
+            line-height: 1.55;
+        }
+
+        /* ============================================================
+           BUSCA AUTOMÁTICA (lista enquanto digita)
+           ============================================================ */
+        .campo-busca {
+            position: relative;
+            flex: 1 1 320px;
+            min-width: 0;
+        }
+
+        .campo-busca input {
+            width: 100%;
+        }
+
+        .sugestoes {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            z-index: 40;
+            max-height: 320px;
+            overflow-y: auto;
+            border: 1px solid var(--borda);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 22px 44px -20px rgba(15, 23, 42, 0.4);
+        }
+
+        .sugestoes[hidden] {
+            display: none;
+        }
+
+        .sugestao {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: 100%;
+            padding: 12px 15px;
+            border: 0;
+            border-bottom: 1px solid #f1f5f9;
+            background: #fff;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+
+        .sugestao:last-child {
+            border-bottom: 0;
+        }
+
+        .sugestao:hover,
+        .sugestao.ativo {
+            background: #f0fdfa;
+        }
+
+        .sugestao-info {
+            min-width: 0;
+        }
+
+        .sugestao-nome {
+            display: block;
+            overflow: hidden;
+            font-size: 0.93rem;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sugestao-meta {
+            display: block;
+            margin-top: 2px;
+            color: var(--texto-suave);
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .sugestao-preco {
+            color: var(--verde-escuro);
+            font-size: 0.95rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .sugestoes-vazio {
+            padding: 14px 15px;
+            color: var(--texto-suave);
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .btn-adicionar {
+            padding: 7px 12px;
+            border: 0;
+            border-radius: 10px;
+            color: #fff;
+            background: var(--azul);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.16s ease, transform 0.16s ease;
+        }
+
+        .btn-adicionar:hover {
+            background: var(--azul-escuro);
+            transform: translateY(-1px);
+        }
+
+        /* ============================================================
+           LAYOUT: CARRINHO + FECHAMENTO
+           ============================================================ */
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            align-items: start;
+            gap: 18px;
+        }
+
+        .painel {
+            overflow: hidden;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: var(--branco);
+            box-shadow: var(--sombra);
+        }
+
+        .painel-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--borda);
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+        }
+
+        .painel-titulo h2 {
+            margin: 0;
+            font-size: 1.05rem;
+        }
+
+        .painel-titulo .contador {
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: var(--teal);
+            background: #f0fdfa;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        /* ============================================================
+           TABELA DO CARRINHO
+           ============================================================ */
+        .tabela-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 560px;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--borda);
+            color: var(--texto-suave);
+            background: #f8fafc;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 13px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .produto-nome {
+            font-weight: 700;
+        }
+
+        .produto-estoque {
+            display: block;
+            margin-top: 2px;
+            color: var(--texto-suave);
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+
+        .centro {
+            text-align: center;
+        }
+
+        .num {
+            text-align: right;
+        }
+
+        .unit {
+            color: var(--texto-suave);
+            font-size: 0.88rem;
+            white-space: nowrap;
+        }
+
+        .subtotal {
+            color: var(--verde-escuro);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* Controle de quantidade dentro da tabela */
+        .form-qtd {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0;
+        }
+
+        .form-qtd input {
+            width: 62px;
+            padding: 8px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            color: var(--texto);
+            background: #fff;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .form-qtd input:focus {
+            outline: 3px solid #bfdbfe;
+            border-color: var(--azul);
+        }
+
+        .btn-qtd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 8px;
+            color: #1e40af;
+            background: var(--azul-claro);
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-qtd:hover {
+            background: #bfdbfe;
+        }
+
+        .form-remover {
+            margin: 0;
+            text-align: right;
+        }
+
+        .btn-remover {
+            padding: 7px 11px;
+            border: 0;
+            border-radius: 9px;
+            color: #991b1b;
+            background: var(--vermelho-claro);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.16s ease;
+        }
+
+        .btn-remover:hover {
+            background: #fecaca;
+        }
+
+        /* Estado vazio do carrinho */
+        .vazio {
+            display: grid;
+            align-content: center;
+            justify-items: center;
+            gap: 6px;
+            min-height: 300px;
+            padding: 48px 24px;
+            text-align: center;
+        }
+
+        .vazio .icone {
+            font-size: 2.4rem;
+        }
+
+        .vazio h3 {
+            margin: 0;
+            font-size: 1.02rem;
+        }
+
+        .vazio p {
+            margin: 0;
+            color: var(--texto-suave);
+            font-size: 0.86rem;
+        }
+
+        /* ============================================================
+           PAINEL DE FECHAMENTO
+           ============================================================ */
+        .fechamento {
+            position: sticky;
+            top: 18px;
+        }
+
+        .fechamento-corpo {
+            display: grid;
+            gap: 18px;
+            padding: 22px;
+        }
+
+        .total-box {
+            padding: 18px 20px;
+            border: 1px solid #bbf7d0;
+            border-radius: 16px;
+            background: #f0fdf4;
+            text-align: center;
+        }
+
+        .total-box .rotulo {
+            display: block;
+            color: #166534;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .total-box .valor {
+            display: block;
+            margin-top: 4px;
+            color: var(--verde-escuro);
+            font-size: clamp(2rem, 4vw, 2.6rem);
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            line-height: 1.05;
+        }
+
+        .total-box .itens {
+            display: block;
+            margin-top: 4px;
+            color: #166534;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .formas {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+
+        .formas legend {
+            margin-bottom: 9px;
+            padding: 0;
+            font-size: 0.88rem;
+            font-weight: 800;
+        }
+
+        .opcoes-pagamento {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .opcao-pagamento {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 12px 10px;
+            border: 1.5px solid var(--borda);
+            border-radius: 12px;
+            background: #fff;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .opcao-pagamento:hover {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+
+        .opcao-pagamento:has(input:checked) {
+            border-color: var(--azul);
+            background: var(--azul-claro);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .opcao-pagamento input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .opcao-pagamento .icone {
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .btn-finalizar {
+            width: 100%;
+            padding: 18px 20px;
+            border: 0;
+            border-radius: 14px;
+            color: #fff;
+            background: var(--verde);
+            font: inherit;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            box-shadow: 0 16px 32px -16px rgba(22, 163, 74, 0.8);
+            transition: background 0.16s ease, transform 0.16s ease;
+        }
+
+        .btn-finalizar:hover:not(:disabled) {
+            background: var(--verde-escuro);
+            transform: translateY(-1px);
+        }
+
+        .btn-finalizar:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-cancelar {
+            width: 100%;
+            padding: 12px 18px;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            color: #991b1b;
+            background: #fff;
+            font: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.16s ease;
+        }
+
+        .btn-cancelar:hover {
+            background: var(--vermelho-claro);
+        }
+
+        .acoes-fim {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.45);
+        }
+
+        .btn-azul {
+            background: var(--azul);
+        }
+
+        .btn-azul:hover {
+            background: var(--azul-escuro);
+        }
+
+        .btn-claro {
+            border: 1px solid var(--borda);
+            color: #334155;
+            background: #fff;
+        }
+
+        .btn-claro:hover {
+            background: #f8fafc;
+        }
+
+        /* ============================================================
+           RESPONSIVIDADE
+           ============================================================ */
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .fechamento {
+                position: static;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .topo {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .marca-sistema {
+                align-self: flex-start;
+            }
+
+            .marca-sub {
+                display: block;
+                line-height: 1.5;
+            }
+
+            .marca-sub .marca-divisor {
+                display: none;
+            }
+
+            .marca-sub strong,
+            .marca-sub .operador {
+                display: block;
+            }
+
+            .leitor-form {
+                flex-direction: column;
+            }
+
+            /* Em coluna, o flex-basis de 320px viraria altura do campo. */
+            .campo-busca {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+
+            .leitor-form button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                width: min(1280px, calc(100% - 22px));
+                padding-top: 20px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                border-radius: 15px;
+                font-size: 26px;
+            }
+
+            .leitor {
+                padding: 18px;
+            }
+
+            .painel-titulo {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .opcoes-pagamento {
+                grid-template-columns: 1fr;
+            }
+
+            .acoes-fim,
+            .acoes-fim .btn {
+                width: 100%;
+            }
+        }
+    
+        /* ============================================================
+           LAYOUT COM MENU LATERAL
+           ============================================================ */
+        .layout-principal {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .menu-lateral {
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .menu-navegacao {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto);
+            background: #fff;
+            border: 1px solid var(--borda);
+            transition: all 0.18s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateX(4px);
+            border-color: var(--azul);
+            background: var(--azul-claro);
+        }
+
+        .menu-item.ativo {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-icone {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .menu-texto {
+            flex: 1;
+        }
+
+        .conteudo-principal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .layout-principal {
+                flex-direction: column;
+            }
+
+            .menu-lateral {
+                width: 100%;
+                position: static;
+                top: auto;
+            }
+
+            .menu-navegacao {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu-item {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .menu-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% include '_cabecalho.html' %}
+
+        <!-- Cabeçalho anterior (mantido comentado para referência):
+        <header class="topo">
+            <div class="marca">
+                <div class="logo" aria-hidden="true">{{ icone_empresa }}</div>
+                <div>
+                    <h1>{{ nome_empresa }}</h1>
+                    <p>Passe os produtos do cliente e finalize a venda.
+                    {% if caixa_aberto and caixa_aberto.operador %} · Operador: {{ caixa_aberto.operador }}{% endif %}</p>
+                </div>
+            </div>
+
+            <div class="sistema-badge">
+                <span class="sistema-nome">🛒 {{ nome_sistema }}</span>
+                
+            </div>
+        </header>
+        -->
+
+<div class="layout-principal">
+    <!-- Menu lateral de navegação -->
+    {% include 'menu.html' %}
+
+    <main class="conteudo-principal">
+
+
+        <!-- Mensagens enviadas pelo backend -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                <div class="mensagens" role="status">
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!--
+            CAIXA DO LEITOR
+            O leitor de código de barras digita o código e aperta Enter,
+            o que envia este formulário automaticamente. Depois do envio,
+            a página recarrega com a caixa vazia e já focada.
+        -->
+        <section class="leitor" aria-label="Leitor de produtos">
+            <div class="titulo">
+                <span class="icone" aria-hidden="true">📡</span>
+                Código ou Nome do Produto
+            </div>
+
+            <form
+                class="leitor-form"
+                action="{{ url_for('atendimento_adicionar') }}"
+                method="post"
+            >
+                <div class="campo-busca">
+                    <input
+                        type="text"
+                        id="codigo"
+                        name="codigo"
+                        placeholder="Passe o código de barras ou digite o nome..."
+                        autocomplete="off"
+                        autocapitalize="off"
+                        spellcheck="false"
+                        aria-label="Código ou nome do produto"
+                        aria-autocomplete="list"
+                        aria-controls="sugestoes"
+                        role="combobox"
+                        aria-expanded="false"
+                        autofocus
+                        required
+                    >
+                    <div
+                        class="sugestoes"
+                        id="sugestoes"
+                        role="listbox"
+                        aria-label="Produtos encontrados"
+                        hidden
+                    ></div>
+                </div>
+                <button type="submit" name="acao" value="adicionar">
+                    <span class="icone" aria-hidden="true">➕</span>
+                    Adicionar
+                </button>
+                <button type="submit" name="acao" value="buscar">
+                    <span class="icone" aria-hidden="true">🔍</span>
+                    Buscar
+                </button>
+            </form>
+
+            <p class="dica">
+                <span class="icone" aria-hidden="true">💡</span>
+                <span>Dica: digite algumas letras do nome ou números do código e a
+                lista de produtos aparece embaixo — clique em um para adicionar no
+                carrinho. O leitor de código de barras continua funcionando:
+                ele envia o código e o produto entra sozinho.</span>
+            </p>
+        </section>
+
+        {% if resultados %}
+        <section class="painel" aria-label="Resultados da busca">
+            <div class="painel-titulo">
+                <h2>🔍 Resultados da busca</h2>
+                <span>{{ resultados|length }} produto(s) encontrado(s)</span>
+            </div>
+            <div class="tabela-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th class="centro">Estoque</th>
+                            <th class="num">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for produto in resultados %}
+                        <tr>
+                            <td>
+                                <span class="produto-nome">{{ produto.nome }}</span>
+                                <span class="produto-estoque">
+                                    Estoque: {{ produto.quantidade }} un.
+                                </span>
+                            </td>
+                            <td class="centro">{{ produto.quantidade }} un.</td>
+                            <td class="num">
+                                <form action="{{ url_for('atendimento_adicionar') }}" method="post">
+                                    <input type="hidden" name="codigo" value="{{ produto.codigo_barras }}">
+                                    <input type="hidden" name="acao" value="adicionar">
+                                    <button class="btn-adicionar" type="submit">➕ Adicionar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <div class="layout">
+            <!-- ====================================================
+                 CARRINHO (sempre visível)
+                 ==================================================== -->
+            <section class="painel" aria-label="Carrinho de compras">
+                <div class="painel-titulo">
+                    <h2>🛒 Carrinho do cliente</h2>
+                    <span class="contador">
+                        {{ quantidade_total }} {{ 'item' if quantidade_total == 1 else 'itens' }}
+                    </span>
+                </div>
+
+                {% if itens %}
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th class="centro">Qtd</th>
+                                    <th class="num">Unit.</th>
+                                    <th class="num">Subtotal</th>
+                                    <th class="num">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in itens %}
+                                    <tr>
+                                        <td>
+                                            <span class="produto-nome">{{ item.nome }}</span>
+                                            <span class="produto-estoque">
+                                                Estoque: {{ item.estoque }} un.
+                                            </span>
+                                        </td>
+                                        <td class="centro">
+                                            <form
+                                                class="form-qtd"
+                                                action="{{ url_for('atendimento_alterar') }}"
+                                                method="post"
+                                            >
+                                                <input
+                                                    type="number"
+                                                    name="quantidade"
+                                                    min="0"
+                                                    max="{{ item.estoque }}"
+                                                    value="{{ item.quantidade }}"
+                                                    aria-label="Quantidade de {{ item.nome }}"
+                                                    onchange="this.form.submit()"
+                                                >
+                                                <input
+                                                    type="hidden"
+                                                    name="produto_id"
+                                                    value="{{ item.produto_id }}"
+                                                >
+                                                <button
+                                                    class="btn-qtd"
+                                                    type="submit"
+                                                    title="Atualizar quantidade"
+                                                    aria-label="Atualizar quantidade de {{ item.nome }}"
+                                                >↻</button>
+                                            </form>
+                                        </td>
+                                        <td class="num unit">{{ item.preco_unitario|moeda }}</td>
+                                        <td class="num subtotal">{{ item.subtotal|moeda }}</td>
+                                        <td>
+                                            <form
+                                                class="form-remover"
+                                                action="{{ url_for('atendimento_remover') }}"
+                                                method="post"
+                                            >
+                                                <input
+                                                    type="hidden"
+                                                    name="produto_id"
+                                                    value="{{ item.produto_id }}"
+                                                >
+                                                <button
+                                                    class="btn-remover"
+                                                    type="submit"
+                                                    title="Remover {{ item.nome }}"
+                                                >🗑️ Remover</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="vazio">
+                        <span class="icone" aria-hidden="true">🛒</span>
+                        <h3>Carrinho vazio</h3>
+                        <p>Passe o primeiro produto para começar o atendimento.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- ====================================================
+                 FECHAMENTO DA VENDA
+                 ==================================================== -->
+            <aside class="painel fechamento" aria-label="Fechamento da venda">
+                <div class="painel-titulo">
+                    <h2>✅ Fechar venda</h2>
+                </div>
+
+                <form
+                    class="fechamento-corpo"
+                    action="{{ url_for('atendimento_finalizar') }}"
+                    method="post"
+                >
+                    <!-- Total sempre visível e atualizado a cada item -->
+                    <div class="total-box">
+                        <span class="rotulo">Valor total</span>
+                        <strong class="valor">{{ total|moeda }}</strong>
+                        <span class="itens">
+                            {{ quantidade_total }} {{ 'item' if quantidade_total == 1 else 'itens' }} no carrinho
+                        </span>
+                    </div>
+
+                    <fieldset class="formas">
+                        <legend>Forma de pagamento</legend>
+                        <div class="opcoes-pagamento">
+                            {% for forma in formas_pagamento %}
+                                <label class="opcao-pagamento">
+                                    <input
+                                        type="radio"
+                                        name="forma_pagamento"
+                                        value="{{ forma }}"
+                                        required
+                                        {% if not itens %}disabled{% endif %}
+                                    >
+                                    <span class="icone" aria-hidden="true">{{ icones_pagamento[forma] }}</span>
+                                    <span>{{ forma }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
+
+                    <!-- Botão grande verde de finalização -->
+                    <button
+                        class="btn-finalizar"
+                        type="submit"
+                        {% if not itens %}disabled{% endif %}
+                    >
+                        ✅ FINALIZAR VENDA
+                    </button>
+
+                    {% if itens %}
+                        <p style="margin: 0; color: var(--texto-suave); font-size: 0.78rem; text-align: center;">
+                            Ao finalizar, o estoque é baixado e o carrinho é
+                            limpo para o próximo cliente.
+                        </p>
+                    {% else %}
+                        <p style="margin: 0; color: var(--texto-suave); font-size: 0.78rem; text-align: center;">
+                            Adicione produtos para liberar a finalização.
+                        </p>
+                    {% endif %}
+                </form>
+
+                <!-- Cancelamento separado, para não misturar com a venda -->
+                {% if itens %}
+                    <div style="padding: 0 22px 22px;">
+                        <form
+                            action="{{ url_for('atendimento_cancelar') }}"
+                            method="post"
+                            onsubmit="return confirm('Cancelar todo o atendimento e esvaziar o carrinho?');"
+                        >
+                            <button class="btn-cancelar" type="submit">
+                                🗑️ Cancelar Atendimento
+                            </button>
+                        </form>
+                    </div>
+                {% endif %}
+            </aside>
+        </div>
+    </main>
+</div>
+</div>
+
+    <script>
+        // Mantém a caixa do leitor sempre pronta para o próximo produto.
+        const campoCodigo = document.getElementById("codigo");
+        const caixaSugestoes = document.getElementById("sugestoes");
+
+        function focarLeitor() {
+            if (campoCodigo) {
+                campoCodigo.focus();
+            }
+        }
+
+        window.addEventListener("load", focarLeitor);
+
+        // Se o atendente clicar em uma área vazia da página, o foco volta
+        // para a caixa de código automaticamente.
+        document.addEventListener("click", function (evento) {
+            const elemento = evento.target;
+            const interativo = elemento.closest(
+                "input, button, a, select, textarea, label"
+            );
+            if (!interativo) {
+                focarLeitor();
+            }
+        });
+
+        /* ============================================================
+           BUSCA AUTOMÁTICA
+           Mostra a lista de produtos assim que o atendente digita
+           letras (nome) ou números (código parcial).
+           ============================================================ */
+        if (campoCodigo && caixaSugestoes) {
+            const URL_SUGESTOES = "{{ url_for('atendimento_sugestoes') }}";
+            const URL_ADICIONAR = "{{ url_for('atendimento_adicionar') }}";
+            const TEMPO_ESPERA = 150; // ms antes de consultar o servidor
+
+            let tempoDeEspera = null;
+            let numeroDaBusca = 0; // evita respostas antigas sobrepor as novas
+            let sugestoesAtuais = [];
+            let indiceAtivo = -1;
+
+            function esconderSugestoes() {
+                caixaSugestoes.hidden = true;
+                caixaSugestoes.innerHTML = "";
+                campoCodigo.setAttribute("aria-expanded", "false");
+                sugestoesAtuais = [];
+                indiceAtivo = -1;
+            }
+
+            function formatarPreco(valor) {
+                return Number(valor || 0).toLocaleString("pt-BR", {
+                    style: "currency",
+                    currency: "BRL",
+                });
+            }
+
+            function pintarSugestoes(produtos) {
+                caixaSugestoes.innerHTML = "";
+                sugestoesAtuais = produtos;
+                indiceAtivo = -1;
+
+                if (!produtos.length) {
+                    caixaSugestoes.innerHTML =
+                        '<div class="sugestoes-vazio">' +
+                        "Nenhum produto encontrado para “" +
+                        escapeHtml(campoCodigo.value.trim()) +
+                        "”.</div>";
+                    caixaSugestoes.hidden = false;
+                    campoCodigo.setAttribute("aria-expanded", "true");
+                    return;
+                }
+
+                produtos.forEach(function (produto, posicao) {
+                    const botao = document.createElement("button");
+                    botao.type = "button";
+                    botao.className = "sugestao";
+                    botao.setAttribute("role", "option");
+                    botao.dataset.posicao = String(posicao);
+
+                    const estoque = Number(produto.quantidade || 0);
+                    const codigoBarras = produto.codigo_barras
+                        ? "Cód. " + escapeHtml(produto.codigo_barras) + " · "
+                        : "";
+
+                    botao.innerHTML =
+                        '<span class="sugestao-info">' +
+                        '<span class="sugestao-nome">' +
+                        escapeHtml(produto.nome) +
+                        "</span>" +
+                        '<span class="sugestao-meta">' +
+                        codigoBarras +
+                        "Estoque: " +
+                        estoque +
+                        " un." +
+                        "</span>" +
+                        "</span>" +
+                        '<span class="sugestao-preco">' +
+                        formatarPreco(produto.preco_venda) +
+                        "</span>";
+
+                    // O mousedown evita que o campo perca o foco antes do clique.
+                    botao.addEventListener("mousedown", function (evento) {
+                        evento.preventDefault();
+                    });
+
+                    botao.addEventListener("click", function () {
+                        adicionarProduto(produto.id);
+                    });
+
+                    caixaSugestoes.appendChild(botao);
+                });
+
+                caixaSugestoes.hidden = false;
+                campoCodigo.setAttribute("aria-expanded", "true");
+            }
+
+            function escapeHtml(texto) {
+                const divisor = document.createElement("div");
+                divisor.textContent = texto == null ? "" : String(texto);
+                return divisor.innerHTML;
+            }
+
+            async function buscarSugestoes(termo) {
+                const estaBusca = ++numeroDaBusca;
+
+                try {
+                    const resposta = await fetch(
+                        URL_SUGESTOES + "?q=" + encodeURIComponent(termo),
+                        { headers: { "Accept": "application/json" } }
+                    );
+
+                    if (!resposta.ok) {
+                        throw new Error("Falha na busca");
+                    }
+
+                    const produtos = await resposta.json();
+
+                    // Só desenha a lista se esta for a última busca feita.
+                    if (estaBusca !== numeroDaBusca) {
+                        return;
+                    }
+
+                    pintarSugestoes(produtos);
+                } catch (erro) {
+                    if (estaBusca === numeroDaBusca) {
+                        esconderSugestoes();
+                    }
+                }
+            }
+
+            function agendarBusca() {
+                const termo = campoCodigo.value.trim();
+
+                window.clearTimeout(tempoDeEspera);
+
+                if (!termo) {
+                    numeroDaBusca++;
+                    esconderSugestoes();
+                    return;
+                }
+
+                tempoDeEspera = window.setTimeout(function () {
+                    buscarSugestoes(termo);
+                }, TEMPO_ESPERA);
+            }
+
+            function adicionarProduto(produtoId) {
+                const formulario = document.createElement("form");
+                formulario.method = "post";
+                formulario.action = URL_ADICIONAR;
+
+                const campoId = document.createElement("input");
+                campoId.type = "hidden";
+                campoId.name = "produto_id";
+                campoId.value = String(produtoId);
+
+                const campoAcao = document.createElement("input");
+                campoAcao.type = "hidden";
+                campoAcao.name = "acao";
+                campoAcao.value = "adicionar";
+
+                formulario.appendChild(campoId);
+                formulario.appendChild(campoAcao);
+                document.body.appendChild(formulario);
+                formulario.submit();
+            }
+
+            function destacar(posicao) {
+                const itens = caixaSugestoes.querySelectorAll(".sugestao");
+                if (!itens.length) {
+                    indiceAtivo = -1;
+                    return;
+                }
+
+                if (posicao < 0) {
+                    posicao = itens.length - 1;
+                } else if (posicao >= itens.length) {
+                    posicao = 0;
+                }
+
+                indiceAtivo = posicao;
+                itens.forEach(function (item, indice) {
+                    item.classList.toggle("ativo", indice === posicao);
+                });
+                itens[posicao].scrollIntoView({ block: "nearest" });
+            }
+
+            campoCodigo.addEventListener("input", agendarBusca);
+
+            campoCodigo.addEventListener("focus", function () {
+                if (campoCodigo.value.trim()) {
+                    agendarBusca();
+                }
+            });
+
+            campoCodigo.addEventListener("blur", function () {
+                window.setTimeout(esconderSugestoes, 120);
+            });
+
+            campoCodigo.addEventListener("keydown", function (evento) {
+                const aberto = !caixaSugestoes.hidden;
+
+                if (evento.key === "Escape") {
+                    esconderSugestoes();
+                    return;
+                }
+
+                if (evento.key === "ArrowDown" && aberto) {
+                    evento.preventDefault();
+                    destacar(indiceAtivo + 1);
+                    return;
+                }
+
+                if (evento.key === "ArrowUp" && aberto) {
+                    evento.preventDefault();
+                    destacar(indiceAtivo - 1);
+                    return;
+                }
+
+                // Enter escolhe o produto destacado; sem destaque, segue o
+                // fluxo normal do formulário (leitor de código de barras).
+                if (evento.key === "Enter" && aberto && indiceAtivo >= 0) {
+                    evento.preventDefault();
+                    const item = sugestoesAtuais[indiceAtivo];
+                    if (item) {
+                        adicionarProduto(item.id);
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

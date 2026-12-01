@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>✏️ Editar Produto — {{ nome_empresa }}</title>
+    <style>
+        /* ============================================================
+           ESTILOS GERAIS
+           ============================================================ */
+        :root {
+            --verde: #16a34a;
+            --verde-escuro: #15803d;
+            --verde-claro: #dcfce7;
+            --azul: #2563eb;
+            --azul-claro: #dbeafe;
+            --laranja: #f97316;
+            --laranja-claro: #ffedd5;
+            --vermelho-claro: #fee2e2;
+            --texto: #0f172a;
+            --texto-suave: #64748b;
+            --borda: #e2e8f0;
+            --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+            --raio: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            /* Fundo decorativo (folhas e ondas) agora vem de static/css/cabecalho.css. */
+        }
+
+.container {
+            width: min(1360px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 28px 0 34px;
+        }
+
+        /* ============================================================
+           CABEÇALHO
+           ============================================================ */
+        .topo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: grid;
+            place-items: center;
+            width: 60px;
+            height: 60px;
+            flex: 0 0 auto;
+            border-radius: 19px;
+            font-size: 31px;
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            box-shadow: 0 14px 28px -14px rgba(21, 128, 61, 0.75);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+        }
+
+        h1 span {
+            color: var(--texto-suave);
+            font-weight: 600;
+        }
+
+        .topo p {
+            margin: 5px 0 0;
+            color: var(--texto-suave);
+            font-size: 0.92rem;
+        }
+
+        /* ============================================================
+           MENSAGENS
+           ============================================================ */
+        .mensagens {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .flash {
+            padding: 14px 16px;
+            border: 1px solid;
+            border-radius: 12px;
+            font-size: 0.93rem;
+            font-weight: 600;
+        }
+
+        .flash.sucesso {
+            color: #166534;
+            background: var(--verde-claro);
+            border-color: #86efac;
+        }
+
+        .flash.erro {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+            border-color: #fca5a5;
+        }
+
+        .flash.aviso {
+            color: #9a3412;
+            background: var(--laranja-claro);
+            border-color: #fdba74;
+        }
+
+        .flash.info {
+            color: #1e40af;
+            background: var(--azul-claro);
+            border-color: #93c5fd;
+        }
+
+        /* ============================================================
+           CARD DO FORMULÁRIO
+           ============================================================ */
+        .painel {
+            overflow: hidden;
+            border: 1px solid var(--borda);
+            border-radius: var(--raio);
+            background: var(--branco);
+            box-shadow: var(--sombra);
+        }
+
+        .painel-titulo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--borda);
+            background: linear-gradient(135deg, #f8fafc, #ffffff);
+        }
+
+        .painel-titulo h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .painel-titulo span {
+            color: var(--texto-suave);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .formulario {
+            display: grid;
+            gap: 20px;
+            padding: 26px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .campo label .obrigatorio {
+            color: var(--laranja);
+        }
+
+        .campo input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            color: var(--texto);
+            background: #fff;
+            font: inherit;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .campo input:focus {
+            outline: none;
+            border-color: var(--azul);
+            box-shadow: 0 0 0 3px #bfdbfe;
+        }
+
+        .campo small {
+            display: block;
+            margin-top: 6px;
+            color: var(--texto-suave);
+            font-size: 0.78rem;
+        }
+
+        .linha-dupla {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .acoes-form {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 4px;
+            padding-top: 20px;
+            border-top: 1px solid var(--borda);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -12px rgba(15, 23, 42, 0.45);
+        }
+
+        .btn-verde {
+            background: var(--verde);
+        }
+
+        .btn-verde:hover {
+            background: var(--verde-escuro);
+        }
+
+        .btn-claro {
+            border: 1px solid var(--borda);
+            color: #334155;
+            background: #fff;
+        }
+
+        .btn-claro:hover {
+            background: #f8fafc;
+        }
+
+        /* ============================================================
+           RESPONSIVIDADE
+           ============================================================ */
+        @media (max-width: 620px) {
+            .container {
+                width: min(1280px, calc(100% - 22px));
+                padding-top: 20px;
+            }
+
+            .logo {
+                width: 50px;
+                height: 50px;
+                border-radius: 15px;
+                font-size: 26px;
+            }
+
+            .painel-titulo {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px;
+            }
+
+            .formulario {
+                padding: 20px;
+            }
+
+            .linha-dupla {
+                grid-template-columns: 1fr;
+            }
+
+            .acoes-form {
+                align-items: stretch;
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    
+        /* ============================================================
+           BADGE DO SISTEMA (cabeçalho)
+           ============================================================ */
+        .topo-direita {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .sistema-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0;
+            padding: 8px 14px;
+            border: 1px solid var(--borda);
+            border-radius: 12px;
+            background: #f8fafc;
+            line-height: 1.15;
+            flex-shrink: 0;
+        }
+
+        .sistema-nome {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--texto);
+        }
+
+        .sistema-dev {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--texto-suave);
+        }
+
+        @media (max-width: 640px) {
+            .topo-direita {
+                width: 100%;
+                align-items: stretch;
+            }
+
+            .sistema-badge {
+                align-items: center;
+            }
+        }
+
+        /* ============================================================
+           LAYOUT COM MENU LATERAL
+           ============================================================ */
+        .layout-principal {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .menu-lateral {
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .menu-navegacao {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto);
+            background: #fff;
+            border: 1px solid var(--borda);
+            transition: all 0.18s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateX(4px);
+            border-color: var(--azul);
+            background: var(--azul-claro);
+        }
+
+        .menu-item.ativo {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-icone {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .menu-texto {
+            flex: 1;
+        }
+
+        .conteudo-principal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .layout-principal {
+                flex-direction: column;
+            }
+
+            .menu-lateral {
+                width: 100%;
+                position: static;
+                top: auto;
+            }
+
+            .menu-navegacao {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu-item {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .menu-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        .marca {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+</style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% set pagina_descricao = "Atualize os dados do produto #" ~ produto.id ~ "." %}
+        {% include '_cabecalho.html' %}
+
+
+<div class="layout-principal">
+    <!-- Menu lateral de navegação -->
+    {% include 'menu.html' %}
+
+    <main class="conteudo-principal">
+
+
+        <!-- Mensagens de validação ou erro -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                <div class="mensagens" role="alert">
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Formulário de edição, preenchido com os dados atuais -->
+        <section class="painel">
+            <div class="painel-titulo">
+                <h2>✏️ Editar Produto</h2>
+                <span>ID #{{ produto.id }} · * Campos obrigatórios</span>
+            </div>
+
+            <form
+                class="formulario"
+                action="{{ url_for('editar_produto', produto_id=produto.id) }}"
+                method="post"
+            >
+                <div class="campo">
+                    <label for="codigo_barras">📡 Código de Barras</label>
+                    <input
+                        type="text"
+                        id="codigo_barras"
+                        name="codigo_barras"
+                        maxlength="100"
+                        placeholder="Passe o leitor OU digite manualmente"
+                        value="{{ form.get('codigo_barras', '') }}"
+                        autocomplete="off"
+                        inputmode="numeric"
+                    >
+                    <small>Opcional. Pode deixar em branco.</small>
+                </div>
+
+                <div class="campo">
+                    <label for="nome">Nome do produto <span class="obrigatorio">*</span></label>
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        maxlength="100"
+                        placeholder="Ex.: Arroz 5kg"
+                        value="{{ form.get('nome', '') }}"
+                        autocomplete="off"
+                        autofocus
+                        required
+                    >
+                </div>
+
+                <div class="linha-dupla">
+                    <div class="campo">
+                        <label for="preco_custo">Preço de custo (R$) <span class="obrigatorio">*</span></label>
+                        <input
+                            type="number"
+                            id="preco_custo"
+                            name="preco_custo"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="Ex.: 18.50"
+                            value="{{ form.get('preco_custo', '') }}"
+                            required
+                        >
+                        <small>Quanto você pagou pelo produto.</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="preco_venda">Preço de venda (R$) <span class="obrigatorio">*</span></label>
+                        <input
+                            type="number"
+                            id="preco_venda"
+                            name="preco_venda"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            placeholder="Ex.: 23.25"
+                            value="{{ form.get('preco_venda', '') }}"
+                            required
+                        >
+                        <small>Valor que será cobrado do cliente.</small>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="quantidade">Quantidade inicial <span class="obrigatorio">*</span></label>
+                    <input
+                        type="number"
+                        id="quantidade"
+                        name="quantidade"
+                        min="0"
+                        step="1"
+                        inputmode="numeric"
+                        placeholder="Ex.: 20"
+                        value="{{ form.get('quantidade', '') }}"
+                        required
+                    >
+                    <small>Quantas unidades estão disponíveis no estoque.</small>
+                </div>
+
+                <div class="acoes-form">
+                    <button class="btn btn-verde" type="submit">✅ Salvar Alterações</button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</div>
+</body>
+</html>

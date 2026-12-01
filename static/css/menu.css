@@ -1,0 +1,56 @@
+/* Estilos do menu lateral compartilhado. */
+.menu-lateral {
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+    flex-shrink: 0;
+}
+.menu-navegacao {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+}
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--texto);
+    background: #fff;
+    border: 1px solid var(--borda);
+    transition: all 0.18s ease;
+}
+.menu-item:hover {
+    transform: translateX(4px);
+    border-color: var(--azul);
+    background: var(--azul-claro);
+}
+.menu-item.ativo {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+}
+.menu-icone {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+.menu-texto {
+    flex: 1;
+}
+@media (max-width: 900px) {
+    .layout-principal { flex-direction: column; }
+    .menu-lateral { width: 100%; position: static; top: auto; }
+    .menu-navegacao { flex-direction: row; flex-wrap: wrap; }
+    .menu-item { flex: 1 1 auto; justify-content: center; }
+    .menu-item:hover { transform: translateY(-2px); }
+}
