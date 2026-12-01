@@ -6,10 +6,14 @@
 
 html {
     background-color: #f5f9fc;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 body {
     background-color: #f5f9fc;
+    overflow-x: hidden;
+    max-width: 100%;
     background-image:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 360'%3E%3Cpath fill='%2386efac' opacity='.35' d='M480 0c-80 10-150 60-180 150 90-10 160-60 180-150z'/%3E%3Cpath fill='%234ade80' opacity='.3' d='M480 40c-70 25-120 80-135 160 80-25 130-80 135-160z'/%3E%3Cpath fill='%2322c55e' opacity='.22' d='M470 110c-55 30-90 78-95 145 60-30 92-78 95-145z'/%3E%3C/svg%3E"),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 260' preserveAspectRatio='none'%3E%3Cpath fill='%23a7f3d0' opacity='.55' d='M0 150c120-60 210 60 340 40 130-20 200-130 320-120 120 10 180 90 240 100v90H0z'/%3E%3Cpath fill='%2322c55e' opacity='.85' d='M0 200c140-60 230 50 380 25 150-25 240-135 360-125 90 8 130 60 160 80v80H0z'/%3E%3Cpath fill='%2316a34a' d='M0 235c150-40 260 35 420 15 160-20 240-90 340-85 60 3 100 30 140 45v50H0z'/%3E%3C/svg%3E"),
@@ -152,10 +156,71 @@ body {
     font-weight: 600;
 }
 
+/* ============================================================
+   ESTILOS DE RESPONSIVIDADE DO CABEÇALHO
+   ============================================================ */
+
+@media (max-width: 1366px), (max-height: 820px) {
+    .cabecalho {
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .cabecalho-marca {
+        gap: 11px;
+    }
+
+    .cabecalho-logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 24px;
+    }
+
+    .cabecalho h1 {
+        font-size: clamp(1.18rem, 1.7vw, 1.55rem);
+    }
+
+    .cabecalho-sub {
+        margin-top: 2px;
+        font-size: 0.82rem;
+    }
+
+    .cabecalho-divisor {
+        height: 12px;
+        margin: 0 8px;
+    }
+
+    .cabecalho-descricao {
+        margin-top: 2px;
+        font-size: 0.76rem;
+    }
+
+    .cabecalho-sistema {
+        gap: 9px;
+        padding: 2px 0;
+    }
+
+    .cabecalho-sistema-icone {
+        width: 44px;
+        height: 36px;
+    }
+
+    .cabecalho-sistema-nome {
+        font-size: clamp(1.15rem, 1.55vw, 1.45rem);
+    }
+
+    .cabecalho-sistema-tagline {
+        margin-top: 2px;
+        font-size: 0.68rem;
+    }
+}
+
 @media (max-width: 640px) {
     .cabecalho {
         align-items: flex-start;
         flex-direction: column;
+        gap: 10px;
     }
 
     .cabecalho-sistema {
@@ -222,6 +287,31 @@ body {
     color: var(--texto-suave);
     font-size: 0.86rem;
     font-weight: 700;
+}
+
+/* Evita scroll horizontal lateral em telas pequenas sem quebrar position: sticky */
+.container,
+.layout-principal,
+.layout {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* Garante que cards não estourem a largura em telas pequenas */
+.card, .card-total, .card-info, .painel, .fechamento {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Ajuste global para telas muito pequenas */
+@media (max-width: 480px) {
+    html { font-size: 14px; }
+    .container { width: min(100%, calc(100% - 16px)); padding-left: 8px; padding-right: 8px; }
+    .painel-resumo { grid-template-columns: 1fr; }
+    .card-total, .card-info { padding: 16px; }
+    .layout { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

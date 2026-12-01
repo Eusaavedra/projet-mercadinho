@@ -1,0 +1,664 @@
+/* ============================================================
+   RESPONSIVIDADE GLOBAL (NOTEBOOKS, TABLETS E CELULARES)
+   Carregado após os estilos locais de cada tela para manter
+   o mesmo padrão visual e de proporções em todas as páginas.
+   ============================================================ */
+
+/* Grade de 3 colunas usada nos formulários de cadastro e edição de produtos */
+.linha-tripla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* ============================================================
+   NOTEBOOKS E TELAS COMPACTAS
+   (ex.: 1366x768, 1280x720, escala 125% no Windows)
+   ============================================================ */
+@media (max-width: 1366px), (max-height: 820px) {
+    .container {
+        width: min(1360px, calc(100% - 28px));
+        padding: 8px 0 16px;
+    }
+
+    .mensagens {
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .flash {
+        padding: 10px 14px;
+        font-size: 0.86rem;
+    }
+
+    /* Menu lateral padronizado e compacto */
+    .layout-principal {
+        gap: 16px;
+    }
+
+    .menu-lateral {
+        top: 10px;
+        min-width: 184px;
+        width: 184px;
+    }
+
+    .menu-navegacao {
+        gap: 5px;
+    }
+
+    .menu-item {
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: 11px;
+        font-size: 0.86rem;
+    }
+
+    .menu-icone {
+        font-size: 1.05rem;
+    }
+
+    /* Painéis, títulos e paginação compartilhados */
+    .painel {
+        border-radius: 15px;
+    }
+
+    .painel-espacado {
+        margin-top: 14px;
+    }
+
+    .painel-titulo {
+        padding: 10px 16px;
+    }
+
+    .painel-titulo h2 {
+        font-size: 0.96rem;
+    }
+
+    .painel-titulo span {
+        font-size: 0.78rem;
+    }
+
+    .paginacao {
+        padding: 9px 16px;
+    }
+
+    .btn-pagina {
+        min-width: 100px;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+    }
+
+    .pagina-atual {
+        font-size: 0.8rem;
+    }
+
+    /* Botões padrão */
+    .btn {
+        padding: 9px 15px;
+        border-radius: 10px;
+        font-size: 0.88rem;
+    }
+
+    .acoes-fim {
+        margin-top: 12px;
+    }
+
+    footer {
+        padding: 14px 0 4px;
+    }
+
+    /* Tabelas em notebooks */
+    .tabela-scroll table {
+        min-width: 0;
+    }
+
+    thead th {
+        padding: 10px 12px;
+        font-size: 0.71rem;
+    }
+
+    tbody td {
+        padding: 10px 12px;
+        font-size: 0.88rem;
+    }
+
+    tfoot td {
+        padding: 12px 14px;
+    }
+
+    /* ------------------------------------------------------------
+       ATENDIMENTO (PDV)
+       ------------------------------------------------------------ */
+    .leitor {
+        margin-bottom: 10px;
+        padding: 10px 14px;
+        border-radius: 15px;
+    }
+
+    .leitor .titulo {
+        gap: 7px;
+        margin-bottom: 6px;
+        font-size: 0.88rem;
+    }
+
+    .leitor .titulo .icone {
+        font-size: 1.1rem;
+    }
+
+    .leitor-form {
+        gap: 8px;
+    }
+
+    .campo-busca {
+        flex: 1 1 240px;
+    }
+
+    .leitor-form input {
+        padding: 8px 12px;
+        border-radius: 11px;
+        font-size: 0.94rem;
+    }
+
+    .leitor-form button {
+        min-width: 118px;
+        padding: 8px 14px;
+        border-radius: 11px;
+        font-size: 0.88rem;
+    }
+
+    .leitor .dica {
+        margin: 6px 0 0;
+        font-size: 0.74rem;
+        line-height: 1.3;
+    }
+
+    .layout {
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 14px;
+    }
+
+    .layout .vazio {
+        min-height: 180px;
+        padding: 24px 16px;
+    }
+
+    .layout .vazio .icone {
+        font-size: 1.9rem;
+    }
+
+    .form-qtd input {
+        width: 52px;
+        padding: 6px 4px;
+    }
+
+    .fechamento {
+        top: 10px;
+    }
+
+    .fechamento-corpo {
+        gap: 9px;
+        padding: 12px 14px;
+    }
+
+    .total-box {
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+
+    .total-box .rotulo {
+        font-size: 0.7rem;
+    }
+
+    .total-box .valor {
+        font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+    }
+
+    .total-box .itens {
+        font-size: 0.72rem;
+    }
+
+    .formas legend {
+        margin-bottom: 5px;
+        font-size: 0.82rem;
+    }
+
+    .opcoes-pagamento {
+        gap: 6px;
+    }
+
+    .opcao-pagamento {
+        gap: 6px;
+        padding: 7px 9px;
+        border-radius: 9px;
+        font-size: 0.78rem;
+    }
+
+    .btn-finalizar {
+        padding: 11px 14px;
+        border-radius: 11px;
+        font-size: 0.95rem;
+    }
+
+    .btn-cancelar {
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+    }
+
+    .fechamento-corpo p {
+        font-size: 0.72rem !important;
+        line-height: 1.25;
+    }
+
+    /* ------------------------------------------------------------
+       FORMULÁRIOS (CADASTRAR, EDITAR, NOVA VENDA, CAIXA)
+       ------------------------------------------------------------ */
+    .formulario,
+    .form-caixa,
+    .form-abertura {
+        gap: 10px;
+        padding: 12px 16px;
+    }
+
+    .campo label {
+        margin-bottom: 4px;
+        font-size: 0.84rem;
+    }
+
+    .campo input,
+    .campo textarea,
+    .campo input[type="number"] {
+        padding: 8px 11px;
+        border-radius: 10px;
+        font-size: 0.92rem;
+    }
+
+    .campo small {
+        margin-top: 3px;
+        font-size: 0.72rem;
+    }
+
+    .linha-dupla,
+    .linha-tripla {
+        gap: 12px;
+    }
+
+    .acoes-form {
+        margin-top: 2px;
+        padding-top: 10px;
+    }
+
+    .produto-card {
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        border-radius: 15px;
+    }
+
+    .produto-card .icone {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-size: 22px;
+    }
+
+    .produto-card h2 {
+        margin: 2px 0 3px;
+        font-size: 1.08rem;
+    }
+
+    .total-preview {
+        padding: 11px 14px;
+        border-radius: 12px;
+    }
+
+    .total-preview strong {
+        font-size: 1.35rem;
+    }
+
+    /* ------------------------------------------------------------
+       ESTOQUE
+       ------------------------------------------------------------ */
+    .busca {
+        margin-bottom: 12px;
+    }
+
+    .busca input {
+        padding: 10px 14px 10px 40px;
+        border-radius: 12px;
+        font-size: 0.94rem;
+    }
+
+    .alerta-estoque {
+        margin-bottom: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+    }
+
+    .alerta-cabecalho .icone {
+        font-size: 1.35rem;
+    }
+
+    .alerta-cabecalho h2 {
+        font-size: 0.94rem;
+    }
+
+    .alerta-cabecalho p {
+        font-size: 0.8rem;
+    }
+
+    .chips {
+        gap: 6px;
+        margin-top: 8px;
+    }
+
+    .chip-estoque {
+        padding: 4px 9px;
+        font-size: 0.78rem;
+    }
+
+    .painel-resumo {
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .card-total,
+    .card-info {
+        padding: 14px 16px;
+        border-radius: 15px;
+    }
+
+    .card-total .icone {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 22px;
+    }
+
+    /* ------------------------------------------------------------
+       CAIXA, RELATÓRIO DE VENDAS E ESTATÍSTICAS
+       ------------------------------------------------------------ */
+    .caixa-hero,
+    .resumo {
+        gap: 14px;
+        margin-bottom: 12px;
+        padding: 14px 18px;
+        border-radius: 15px;
+    }
+
+    .caixa-hero .icone,
+    .resumo .icone {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 22px;
+    }
+
+    .caixa-hero h2,
+    .resumo h2 {
+        font-size: 0.98rem;
+    }
+
+    .caixa-hero .valor strong,
+    .resumo .valor {
+        font-size: clamp(1.45rem, 2.5vw, 2rem);
+    }
+
+    /* 4 indicadores do caixa em uma única linha no notebook */
+    .grid-pagamentos {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .cards-periodos,
+    .grade-graficos {
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .pagamento-card,
+    .periodo-card {
+        padding: 11px 13px;
+        border-radius: 13px;
+    }
+
+    .pagamento-card .cabecalho {
+        margin-bottom: 6px;
+    }
+
+    .pagamento-card .forma,
+    .periodo-card .rotulo {
+        font-size: 0.76rem;
+    }
+
+    .pagamento-card .total,
+    .periodo-card .valor {
+        margin: 4px 0 2px;
+        font-size: 1.28rem;
+    }
+
+    .pagamento-card .geral,
+    .periodo-card .quantidade {
+        font-size: 0.72rem;
+    }
+
+    /* Barra de filtros enxuta */
+    .filtros {
+        gap: 6px 10px;
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        border-radius: 15px;
+    }
+
+    .filtros-botoes {
+        gap: 6px;
+    }
+
+    .btn-filtro {
+        padding: 5px 9px;
+        font-size: 0.73rem;
+    }
+
+    .filtros-datas {
+        gap: 6px;
+    }
+
+    .filtros-datas input[type="date"] {
+        padding: 4px 6px;
+        font-size: 0.74rem;
+    }
+
+    .btn-aplicar {
+        padding: 5px 10px;
+        font-size: 0.74rem;
+    }
+
+    .filtros-info {
+        padding-top: 6px;
+        font-size: 0.72rem;
+    }
+
+    .periodo-total,
+    .total-geral-nota {
+        margin: -2px 0 10px;
+        font-size: 0.82rem;
+    }
+
+    /* Gráficos proporcionais na altura de notebook */
+    .grafico {
+        height: 245px;
+        padding: 10px 14px 14px;
+    }
+
+    .grafico.alto {
+        height: 280px;
+    }
+
+    /* Detalhe da venda */
+    .detalhe-venda {
+        padding: 14px 16px 16px;
+    }
+
+    .detalhe-cabecalho {
+        margin-bottom: 12px;
+    }
+}
+
+/* ============================================================
+   NOTEBOOKS ESTREITOS / JANELAS DIVIDIDAS
+   ============================================================ */
+@media (max-width: 1120px) {
+    .menu-lateral {
+        min-width: 166px;
+        width: 166px;
+    }
+
+    .menu-item {
+        gap: 8px;
+        padding: 8px 11px;
+        font-size: 0.84rem;
+    }
+
+    .layout {
+        grid-template-columns: minmax(0, 1fr) 285px;
+        gap: 12px;
+    }
+}
+
+/* ============================================================
+   TABLETS E JANELAS MÉDIAS
+   ============================================================ */
+@media (max-width: 980px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .fechamento {
+        position: static;
+    }
+
+    .grid-pagamentos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .layout-principal {
+        flex-direction: column;
+    }
+
+    .menu-lateral {
+        width: 100%;
+        min-width: 0;
+        position: static;
+        top: auto;
+    }
+
+    .menu-navegacao {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .menu-item {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 9px 12px;
+        font-size: 0.85rem;
+    }
+
+    .menu-texto {
+        flex: 0 1 auto;
+    }
+
+    .menu-item:hover {
+        transform: translateY(-2px);
+    }
+
+    .painel-resumo,
+    .grade-graficos {
+        grid-template-columns: 1fr;
+    }
+
+    .cards-periodos {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .caixa-hero,
+    .resumo {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .caixa-hero .valor {
+        text-align: left;
+    }
+}
+
+@media (max-width: 720px) {
+    .linha-tripla {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   CELULARES E TELAS PEQUENAS
+   ============================================================ */
+@media (max-width: 640px) {
+    .container {
+        width: min(100%, calc(100% - 16px));
+        padding: 10px 0 18px;
+    }
+
+    .menu-item {
+        flex: 1 1 calc(50% - 6px);
+        justify-content: flex-start;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+    }
+
+    .leitor-form {
+        flex-direction: column;
+    }
+
+    .campo-busca {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+
+    .leitor-form button {
+        width: 100%;
+    }
+
+    .grid-pagamentos,
+    .linha-dupla {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-form {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .filtros-datas {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    /* Mantém tabelas largas roláveis sem espremer colunas no celular */
+    .tabela-scroll table {
+        min-width: 540px;
+    }
+}
+
+@media (max-width: 520px) {
+    .layout .tabela-scroll table {
+        min-width: 440px;
+    }
+
+    .cards-periodos,
+    .opcoes-pagamento {
+        grid-template-columns: 1fr;
+    }
+}

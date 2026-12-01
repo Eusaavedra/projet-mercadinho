@@ -444,6 +444,7 @@
             }
         }
 </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsivo.css') }}">
 </head>
 <body>
     <div class="container">
@@ -508,7 +509,7 @@
                     >
                 </div>
 
-                <div class="linha-dupla">
+                <div class="linha-tripla">
                     <div class="campo">
                         <label for="preco_custo">Preço de custo (R$) <span class="obrigatorio">*</span></label>
                         <input
@@ -540,22 +541,22 @@
                         >
                         <small>Valor que será cobrado do cliente.</small>
                     </div>
-                </div>
 
-                <div class="campo">
-                    <label for="quantidade">Quantidade inicial <span class="obrigatorio">*</span></label>
-                    <input
-                        type="number"
-                        id="quantidade"
-                        name="quantidade"
-                        min="0"
-                        step="1"
-                        inputmode="numeric"
-                        placeholder="Ex.: 20"
-                        value="{{ form.get('quantidade', '') }}"
-                        required
-                    >
-                    <small>Quantas unidades estão disponíveis no estoque.</small>
+                    <div class="campo">
+                        <label for="quantidade">Quantidade inicial <span class="obrigatorio">*</span></label>
+                        <input
+                            type="number"
+                            id="quantidade"
+                            name="quantidade"
+                            min="0"
+                            step="1"
+                            inputmode="numeric"
+                            placeholder="Ex.: 20"
+                            value="{{ form.get('quantidade', '') }}"
+                            required
+                        >
+                        <small>Unidades disponíveis no estoque.</small>
+                    </div>
                 </div>
 
                 <div class="acoes-form">
