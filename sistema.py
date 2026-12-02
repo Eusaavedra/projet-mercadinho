@@ -45,7 +45,7 @@ configurar_saida_utf8()
 # O banco fica na mesma pasta do sistema.py, independentemente de onde
 # o programa for executado.
 BASE_DIR = Path(__file__).resolve().parent
-BANCO_DADOS = BASE_DIR / "mercadinho.db"
+BANCO_DADOS = BASE_DIR / "banco" / "mercadinho.db"
 
 # Quantidade mínima considerada saudável. Abaixo disso, o sistema alerta.
 ESTOQUE_BAIXO = 5

@@ -65,7 +65,7 @@ from flask import (
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
-BANCO_DADOS = BASE_DIR / "mercadinho.db"
+BANCO_DADOS = Path(DATABASE) if DATABASE else BASE_DIR / "banco" / "mercadinho.db"
 
 # Produtos com essa quantidade ou menos entram no alerta de estoque.
 ESTOQUE_BAIXO = 5
