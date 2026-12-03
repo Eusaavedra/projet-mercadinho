@@ -112,7 +112,7 @@ DESENVOLVIDO_POR = "[Seu Nome]"
 
 # Dados do cliente (aparecem no cabeçalho de todas as páginas)
 NOME_EMPRESA = "CONVENIÊNCIA M.M"
-LOGO_EMPRESA = ""  # deixar vazio para usar o ícone 🏪
+LOGO_EMPRESA = "logo.png"  # deixar vazio para usar o ícone 🏪
 
 # Ícone usado quando LOGO_EMPRESA está vazio.
 ICONE_EMPRESA = "🏪" if not LOGO_EMPRESA else None

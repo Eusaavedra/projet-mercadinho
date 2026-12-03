@@ -14,7 +14,13 @@
 #}
 <header class="cabecalho">
     <div class="cabecalho-marca">
-        <div class="cabecalho-logo" aria-hidden="true">{{ icone_empresa }}</div>
+        <div class="cabecalho-logo" aria-hidden="true">
+            {% if logo_empresa %}
+                <img class="cabecalho-logo-img" src="{{ url_for('static', filename=logo_empresa) }}" alt="Logo {{ nome_empresa }}">
+            {% else %}
+                {{ icone_empresa }}
+            {% endif %}
+        </div>
         <div class="cabecalho-texto">
             <h1>{{ nome_empresa }}</h1>
 
