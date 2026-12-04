@@ -559,6 +559,34 @@
                     </div>
                 </div>
 
+                <!-- NOVO: validade e número da nota fiscal (campos opcionais) -->
+                <div class="linha-tripla">
+                    <div class="campo">
+                        <label for="data_validade">📅 Data de Validade</label>
+                        <input
+                            type="date"
+                            id="data_validade"
+                            name="data_validade"
+                            value="{{ form.get('data_validade', '') }}"
+                        >
+                        <small>Deixe em branco se não tiver validade.</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="numero_nota">🧾 Nº da Nota Fiscal</label>
+                        <input
+                            type="text"
+                            id="numero_nota"
+                            name="numero_nota"
+                            maxlength="100"
+                            placeholder="Ex: 12345678"
+                            value="{{ form.get('numero_nota', '') }}"
+                            autocomplete="off"
+                        >
+                        <small>Número da nota de compra.</small>
+                    </div>
+                </div>
+
                 <div class="acoes-form">
                     <button class="btn btn-verde" type="submit">✅ Salvar Produto</button>
                 </div>

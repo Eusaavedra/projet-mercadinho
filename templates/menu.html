@@ -13,6 +13,15 @@
             <span class="menu-icone">📦</span>
             <span class="menu-texto">Estoque</span>
         </a>
+        <!-- NOVO: atalho para os produtos próximos do vencimento -->
+        <a class="menu-item {% if request.endpoint == 'avisos_validade' %}ativo{% endif %}" href="{{ url_for('avisos_validade') }}">
+            <span class="menu-icone">⚠️</span>
+            <span class="menu-texto">Validade de Produtos</span>
+            {# NOVO: contador de produtos vencendo em até 15 dias. #}
+            {% if produtos_vencendo %}
+                <span class="menu-contador">{{ produtos_vencendo }}</span>
+            {% endif %}
+        </a>
         <a class="menu-item {% if request.endpoint in ('abrir_caixa','fechar_caixa') %}ativo{% endif %}" href="{{ url_for('fechar_caixa') }}">
             <span class="menu-icone">💰</span>
             <span class="menu-texto">Caixa</span>

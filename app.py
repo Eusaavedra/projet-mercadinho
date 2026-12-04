@@ -44,7 +44,7 @@ else:
 import math
 import sqlite3
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from flask import (
@@ -169,7 +169,10 @@ def preparar_banco():
             codigo_barras TEXT,
             preco_custo REAL    NOT NULL CHECK (preco_custo >= 0),
             preco_venda REAL    NOT NULL CHECK (preco_venda >= 0),
-            quantidade  INTEGER NOT NULL DEFAULT 0 CHECK (quantidade >= 0)
+            quantidade  INTEGER NOT NULL DEFAULT 0 CHECK (quantidade >= 0),
+            -- NOVO: campos opcionais de validade e nota fiscal.
+            data_validade DATE,
+            numero_nota   TEXT
         );
 
         CREATE TABLE IF NOT EXISTS vendas (
@@ -235,6 +238,13 @@ def preparar_banco():
     if "codigo_barras" not in colunas_produtos:
         conexao.execute("ALTER TABLE produtos ADD COLUMN codigo_barras TEXT")
 
+    # NOVO: migração dos campos de validade e nota fiscal em bancos antigos.
+    # Os dois são opcionais (podem ficar nulos), então nenhum dado é perdido.
+    if "data_validade" not in colunas_produtos:
+        conexao.execute("ALTER TABLE produtos ADD COLUMN data_validade DATE")
+    if "numero_nota" not in colunas_produtos:
+        conexao.execute("ALTER TABLE produtos ADD COLUMN numero_nota TEXT")
+
     conexao.execute(
         "CREATE INDEX IF NOT EXISTS idx_produtos_codigo_barras "
         "ON produtos(codigo_barras)"
@@ -267,6 +277,8 @@ def injetar_variaveis_globais():
         "nome_empresa": NOME_EMPRESA,
         "logo_empresa": LOGO_EMPRESA,
         "icone_empresa": ICONE_EMPRESA if not LOGO_EMPRESA else None,
+        # NOVO: quantidade de produtos vencendo em até 15 dias (aviso global).
+        "produtos_vencendo": contar_produtos_vencendo(),
     }
 
 
@@ -288,6 +300,19 @@ def filtro_data(valor):
     try:
         data = datetime.strptime(valor, "%Y-%m-%d %H:%M:%S")
         return data.strftime("%d/%m/%Y %H:%M")
+    except (TypeError, ValueError):
+        return str(valor)
+
+
+# NOVO: formata a data de validade (AAAA-MM-DD) para DD/MM/AAAA.
+@app.template_filter("data_validade_br")
+def filtro_data_validade(valor):
+    if not valor:
+        return ""
+    if isinstance(valor, (datetime, date)):
+        return valor.strftime("%d/%m/%Y")
+    try:
+        return datetime.strptime(str(valor), "%Y-%m-%d").strftime("%d/%m/%Y")
     except (TypeError, ValueError):
         return str(valor)
 
@@ -344,6 +369,21 @@ def validar_formulario_produto(form):
         valores["quantidade"] = quantidade
     except ValueError:
         erros.append("Informe uma quantidade inteira maior ou igual a zero.")
+
+    # NOVO: data de validade é opcional (formato do <input type="date">).
+    data_validade = form.get("data_validade", "").strip()
+    if data_validade:
+        try:
+            datetime.strptime(data_validade, "%Y-%m-%d")
+        except ValueError:
+            erros.append("Informe uma data de validade válida.")
+    valores["data_validade"] = data_validade or None
+
+    # NOVO: número da nota fiscal é opcional.
+    numero_nota = form.get("numero_nota", "").strip()
+    if len(numero_nota) > 100:
+        erros.append("O número da nota fiscal deve ter no máximo 100 caracteres.")
+    valores["numero_nota"] = numero_nota or None
 
     return valores, erros
 
@@ -775,6 +815,30 @@ def obter_resultados_busca(conexao, termo):
 # 5. PÁGINA INICIAL E PRODUTOS
 # ============================================================
 
+# NOVO: conta os produtos que vencem entre hoje e os próximos 15 dias.
+# Usado pelo aviso global do cabeçalho e pelo contador do menu.
+def contar_produtos_vencendo(dias=15):
+    hoje = date.today()
+    limite = hoje + timedelta(days=dias)
+
+    try:
+        conexao = obter_conexao()
+        linha = conexao.execute(
+            """
+            SELECT COUNT(*) AS total
+            FROM produtos
+            WHERE data_validade IS NOT NULL
+              AND data_validade <> ''
+              AND date(data_validade) BETWEEN date(?) AND date(?)
+            """,
+            (hoje.isoformat(), limite.isoformat()),
+        ).fetchone()
+        return linha["total"] if linha else 0
+    except sqlite3.Error:
+        app.logger.exception("Erro ao contar produtos próximos do vencimento.")
+        return 0
+
+
 def carregar_dados_estoque():
     """Carrega produtos, resumo de vendas e produtos com estoque baixo."""
     conexao = obter_conexao()
@@ -782,7 +846,8 @@ def carregar_dados_estoque():
     try:
         produtos = conexao.execute(
             """
-            SELECT id, nome, codigo_barras, preco_custo, preco_venda, quantidade
+            SELECT id, nome, codigo_barras, preco_custo, preco_venda, quantidade,
+                   data_validade, numero_nota
             FROM produtos
             ORDER BY nome COLLATE NOCASE
             """
@@ -856,6 +921,56 @@ def estoque():
     )
 
 
+# NOVO: aviso de produtos que vencem nos próximos 15 dias.
+@app.route("/avisos-validade")
+def avisos_validade():
+    """Lista os produtos com validade entre hoje e os próximos 15 dias."""
+    conexao = obter_conexao()
+    hoje = date.today()
+    limite = hoje + timedelta(days=15)
+
+    produtos = conexao.execute(
+        """
+        SELECT id, nome, codigo_barras, quantidade, data_validade
+        FROM produtos
+        WHERE data_validade IS NOT NULL
+          AND data_validade <> ''
+          AND date(data_validade) BETWEEN date(?) AND date(?)
+        ORDER BY date(data_validade), nome COLLATE NOCASE
+        """,
+        (hoje.isoformat(), limite.isoformat()),
+    ).fetchall()
+
+    # Calcula os dias restantes e a cor do alerta de cada produto.
+    avisos = []
+    for produto in produtos:
+        try:
+            validade = datetime.strptime(produto["data_validade"], "%Y-%m-%d").date()
+        except (TypeError, ValueError):
+            continue
+
+        dias_restantes = (validade - hoje).days
+        avisos.append(
+            {
+                "id": produto["id"],
+                "nome": produto["nome"],
+                "codigo_barras": produto["codigo_barras"],
+                "quantidade": produto["quantidade"],
+                "data_validade": validade,
+                "dias_restantes": dias_restantes,
+                # 🔴 7 dias ou menos | 🟡 8 a 15 dias
+                "alerta": "perigo" if dias_restantes <= 7 else "atencao",
+            }
+        )
+
+    return render_template(
+        "avisos_validade.html",
+        avisos=avisos,
+        hoje=hoje,
+        limite=limite,
+    )
+
+
 @app.route("/cadastrar", methods=["GET", "POST"])
 def cadastrar():
     """Exibe o formulário e cadastra um novo produto."""
@@ -868,6 +983,9 @@ def cadastrar():
             "preco_custo": request.form.get("preco_custo", "").strip(),
             "preco_venda": request.form.get("preco_venda", "").strip(),
             "quantidade": request.form.get("quantidade", "").strip(),
+            # NOVO: campos opcionais de validade e nota fiscal.
+            "data_validade": request.form.get("data_validade", "").strip(),
+            "numero_nota": request.form.get("numero_nota", "").strip(),
         }
         valores, erros = validar_formulario_produto(form)
 
@@ -881,8 +999,9 @@ def cadastrar():
                 conexao.execute(
                     """
                     INSERT INTO produtos
-                        (nome, codigo_barras, preco_custo, preco_venda, quantidade)
-                    VALUES (?, ?, ?, ?, ?)
+                        (nome, codigo_barras, preco_custo, preco_venda, quantidade,
+                         data_validade, numero_nota)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         valores["nome"],
@@ -890,6 +1009,8 @@ def cadastrar():
                         valores["preco_custo"],
                         valores["preco_venda"],
                         valores["quantidade"],
+                        valores["data_validade"],
+                        valores["numero_nota"],
                     ),
                 )
 
@@ -930,6 +1051,9 @@ def editar_produto(produto_id):
             "preco_custo": request.form.get("preco_custo", "").strip(),
             "preco_venda": request.form.get("preco_venda", "").strip(),
             "quantidade": request.form.get("quantidade", "").strip(),
+            # NOVO: campos opcionais de validade e nota fiscal.
+            "data_validade": request.form.get("data_validade", "").strip(),
+            "numero_nota": request.form.get("numero_nota", "").strip(),
         }
 
         valores, erros = validar_formulario_produto(form)
@@ -950,7 +1074,9 @@ def editar_produto(produto_id):
                         codigo_barras = ?,
                         preco_custo = ?,
                         preco_venda = ?,
-                        quantidade = ?
+                        quantidade = ?,
+                        data_validade = ?,
+                        numero_nota = ?
                     WHERE id = ?
                     """,
                     (
@@ -959,6 +1085,8 @@ def editar_produto(produto_id):
                         valores["preco_custo"],
                         valores["preco_venda"],
                         valores["quantidade"],
+                        valores["data_validade"],
+                        valores["numero_nota"],
                         produto_id,
                     ),
                 )
@@ -985,6 +1113,9 @@ def editar_produto(produto_id):
         "preco_custo": f"{produto['preco_custo']:.2f}",
         "preco_venda": f"{produto['preco_venda']:.2f}",
         "quantidade": produto["quantidade"],
+        # NOVO: campos opcionais de validade e nota fiscal.
+        "data_validade": produto["data_validade"] or "",
+        "numero_nota": produto["numero_nota"] or "",
     }
     return render_template("editar.html", produto=produto, form=form)
 
