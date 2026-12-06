@@ -12,5 +12,5 @@ DATABASE = os.path.join(BASE_DIR, 'banco', 'mercadinho.db')
 # ⚠️ NUNCA deixe DEBUG = True no cliente!
 DEBUG = False
 
-NOME_EMPRESA = "Mercadinho do Sadan"
+NOME_EMPRESA = "CONVENIÊNCIA M.M"
 NOME_SISTEMA = "VendaFácil"
