@@ -58,3 +58,85 @@
         </div>
     </div>
 </header>
+
+{# NOVO: aviso global de produtos próximos do vencimento (15 dias).
+   Não aparece na própria página de validade, que já mostra a lista completa. #}
+{% if produtos_vencendo and request.endpoint != 'avisos_validade' %}
+    <div
+        class="alerta-vencimento"
+        id="alerta-vencimento"
+        role="alert"
+        data-quantidade="{{ produtos_vencendo }}"
+    >
+        <span class="alerta-vencimento-icone" aria-hidden="true">⚠️</span>
+        <div class="alerta-vencimento-texto">
+            <strong>
+                Atenção: você tem {{ produtos_vencendo }}
+                {{ 'produto' if produtos_vencendo == 1 else 'produtos' }}
+                prestes a vencer!
+            </strong>
+            <span>Validade nos próximos 15 dias. Confira para não perder o produto.</span>
+        </div>
+        <a class="alerta-vencimento-link" href="{{ url_for('avisos_validade') }}">
+            Ver produtos →
+        </a>
+        <button
+            type="button"
+            class="alerta-vencimento-fechar"
+            id="alerta-vencimento-fechar"
+            aria-label="Fechar aviso de vencimento"
+            title="Fechar aviso"
+        >✕</button>
+    </div>
+
+    {# NOVO: fecha o aviso. Ele volta no dia seguinte ou se a quantidade mudar. #}
+    <script>
+        (function () {
+            var aviso = document.getElementById("alerta-vencimento");
+            var botao = document.getElementById("alerta-vencimento-fechar");
+            if (!aviso || !botao) {
+                return;
+            }
+
+            var CHAVE = "mercadinho_aviso_validade_oculto";
+            var quantidade = aviso.getAttribute("data-quantidade") || "0";
+
+            var agora = new Date();
+            var diaAtual =
+                agora.getFullYear() + "-" +
+                String(agora.getMonth() + 1).padStart(2, "0") + "-" +
+                String(agora.getDate()).padStart(2, "0");
+
+            try {
+                var salvo = JSON.parse(localStorage.getItem(CHAVE) || "null");
+                if (
+                    salvo &&
+                    salvo.dia === diaAtual &&
+                    String(salvo.quantidade) === quantidade
+                ) {
+                    aviso.style.display = "none";
+                    return;
+                }
+
+                // Fechamento antigo (outro dia ou outra quantidade): descarta.
+                if (salvo) {
+                    localStorage.removeItem(CHAVE);
+                }
+            } catch (erro) {
+                // Navegador sem localStorage: o aviso apenas continua visível.
+            }
+
+            botao.addEventListener("click", function () {
+                aviso.style.display = "none";
+                try {
+                    localStorage.setItem(
+                        CHAVE,
+                        JSON.stringify({ dia: diaAtual, quantidade: quantidade })
+                    );
+                } catch (erro) {
+                    // Sem localStorage o aviso só some até recarregar a página.
+                }
+            });
+        })();
+    </script>
+{% endif %}

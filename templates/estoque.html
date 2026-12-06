@@ -883,12 +883,15 @@
                                 <th class="num">Código de Barras</th>
                                 <th class="num">Preço de venda</th>
                                 <th class="centro">Estoque</th>
+                                <!-- NOVO: colunas de validade e nota fiscal -->
+                                <th class="centro">Validade</th>
+                                <th class="num">Nº Nota</th>
                                 <th class="direita">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for produto in produtos %}
-                                <tr data-busca="{{ (produto.nome ~ ' ' ~ (produto.codigo_barras or ''))|lower }}">
+                                <tr data-busca="{{ (produto.nome ~ ' ' ~ (produto.codigo_barras or '') ~ ' ' ~ (produto.numero_nota or ''))|lower }}">
                                     <td class="id">#{{ produto.id }}</td>
                                     <td class="nome">{{ produto.nome }}</td>
                                     <td class="num">{{ produto.codigo_barras or '' }}</td>
@@ -898,6 +901,9 @@
                                             {{ produto.quantidade }} un.
                                         </span>
                                     </td>
+                                    <!-- NOVO: validade e número da nota fiscal -->
+                                    <td class="centro">{{ produto.data_validade|data_validade_br or '-' }}</td>
+                                    <td class="num">{{ produto.numero_nota or '-' }}</td>
                                     <td>
                                         <div class="acoes-produto">
                                             {#
@@ -938,7 +944,7 @@
                                 </tr>
                             {% endfor %}
                             <tr id="sem-resultado" class="sem-resultado-linha" style="display: none;">
-                                <td colspan="6" class="sem-resultado">
+                                <td colspan="8" class="sem-resultado">
                                     🔍 Nenhum produto encontrado para a busca.
                                 </td>
                             </tr>

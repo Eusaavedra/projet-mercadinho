@@ -123,6 +123,110 @@ body {
     font-weight: 500;
 }
 
+/* NOVO: aviso global de produtos próximos do vencimento. */
+.alerta-vencimento {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: -6px 0 20px;
+    padding: 14px 54px 14px 18px;
+    border: 1px solid #fcd34d;
+    border-radius: 16px;
+    color: #78350f;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    box-shadow: 0 14px 30px -22px rgba(180, 83, 9, 0.7);
+}
+
+/* NOVO: botão "X" para fechar o aviso de vencimento. */
+.alerta-vencimento-fechar {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: #92400e;
+    background: transparent;
+    font-size: 0.95rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.alerta-vencimento-fechar:hover {
+    color: #78350f;
+    background: rgba(180, 83, 9, 0.16);
+}
+
+.alerta-vencimento-fechar:focus-visible {
+    outline: 2px solid #b45309;
+    outline-offset: 2px;
+}
+
+.alerta-vencimento-icone {
+    flex: 0 0 auto;
+    font-size: 1.6rem;
+    line-height: 1;
+}
+
+.alerta-vencimento-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.alerta-vencimento-texto strong {
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.alerta-vencimento-texto span {
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+.alerta-vencimento-link {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border-radius: 10px;
+    color: #ffffff;
+    background: #b45309;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.18s ease;
+}
+
+.alerta-vencimento-link:hover {
+    background: #92400e;
+}
+
+/* NOVO: contador de produtos vencendo no item do menu. */
+.menu-contador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    color: #ffffff;
+    background: #dc2626;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
 /* Marca VendaFácil no canto direito. */
 .cabecalho-sistema {
     display: flex;
@@ -248,6 +352,17 @@ body {
     .cabecalho-sub strong,
     .cabecalho-operador {
         display: block;
+    }
+
+    /* NOVO: aviso de vencimento em telas pequenas. */
+    .alerta-vencimento {
+        flex-wrap: wrap;
+        padding: 12px 14px;
+    }
+
+    .alerta-vencimento-link {
+        width: 100%;
+        text-align: center;
     }
 }
 
