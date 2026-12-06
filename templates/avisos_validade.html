@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚠️ Validade de Produtos — {{ nome_empresa }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/historicocaixa.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsivo.css') }}">
+    <style>
+        /* NOVO: cores do aviso de validade. */
+        .badge.perigo {
+            color: #991b1b;
+            background: var(--vermelho-claro);
+        }
+
+        .badge.atencao {
+            color: #9a3412;
+            background: var(--laranja-claro);
+        }
+
+        /* NOVO: mensagem exibida quando não há produtos próximos do vencimento. */
+        .aviso-validade-ok {
+            margin: 20px 24px;
+            padding: 18px 22px;
+            border: 1px solid #bbf7d0;
+            border-radius: 14px;
+            color: #166534;
+            background: var(--verde-claro);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho compartilhado com todas as telas. Edite o visual em templates/_cabecalho.html. -->
+        {% set pagina_descricao = "Produtos que vencem nos próximos 15 dias." %}
+        {% include '_cabecalho.html' %}
+
+        <div class="layout-principal">
+            <!-- Menu lateral de navegação -->
+            {% include 'menu.html' %}
+
+            <main class="conteudo-principal">
+                <section class="painel" aria-label="Produtos próximos do vencimento">
+                    <div class="painel-titulo">
+                        <h2>⚠️ Validade de Produtos</h2>
+                        <span>
+                            {{ hoje|data_validade_br }} até {{ limite|data_validade_br }}
+                            · {{ avisos|length }} produto(s)
+                        </span>
+                    </div>
+
+                    {% if avisos %}
+                        <div class="tabela-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Produto</th>
+                                        <th class="num">Código</th>
+                                        <th class="centro">Estoque</th>
+                                        <th class="centro">Data de Validade</th>
+                                        <th class="centro">Dias Restantes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for aviso in avisos %}
+                                        <tr>
+                                            <td>{{ aviso.nome }}</td>
+                                            <td class="num">{{ aviso.codigo_barras or '-' }}</td>
+                                            <td class="centro">{{ aviso.quantidade }} un.</td>
+                                            <td class="centro">{{ aviso.data_validade|data_validade_br }}</td>
+                                            <td class="centro">
+                                                <span class="badge {{ aviso.alerta }}">
+                                                    {% if aviso.dias_restantes == 0 %}
+                                                        Vence hoje
+                                                    {% elif aviso.dias_restantes == 1 %}
+                                                        1 dia
+                                                    {% else %}
+                                                        {{ aviso.dias_restantes }} dias
+                                                    {% endif %}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="aviso-validade-ok" role="status">
+                            ✅ Nenhum produto próximo ao vencimento nos próximos 15 dias!
+                        </div>
+                    {% endif %}
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
