@@ -106,13 +106,15 @@ CORES_PAGAMENTO = {
 # ============================================================
 
 # Identidade do sistema (quem desenvolveu)
-NOME_SISTEMA = ""
-SLOGAN_SISTEMA = "Seu sistema de vendas simples e rápido"
-DESENVOLVIDO_POR = "[Seu Nome]"
+# Os valores vêm de config/producao.py (ou dev.py / teste.py) quando definidos;
+# aqui ficam só os padrões, para não sobrescrever a config do cliente.
+NOME_SISTEMA = globals().get("NOME_SISTEMA", "VendaFácil")
+SLOGAN_SISTEMA = globals().get("SLOGAN_SISTEMA", "Seu sistema de vendas simples e rápido")
+DESENVOLVIDO_POR = globals().get("DESENVOLVIDO_POR", "[Seu Nome]")
 
 # Dados do cliente (aparecem no cabeçalho de todas as páginas)
-NOME_EMPRESA = "CONVENIÊNCIA M.M"
-LOGO_EMPRESA = "logo.png"  # deixar vazio para usar o ícone 🏪
+NOME_EMPRESA = globals().get("NOME_EMPRESA", "CONVENIÊNCIA M.M")
+LOGO_EMPRESA = globals().get("LOGO_EMPRESA", "logo.png")  # deixar vazio para usar o ícone 🏪
 
 # Ícone usado quando LOGO_EMPRESA está vazio.
 ICONE_EMPRESA = "🏪" if not LOGO_EMPRESA else None
