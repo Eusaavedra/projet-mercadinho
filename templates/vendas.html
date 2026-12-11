@@ -904,6 +904,11 @@
                 Total geral (todo o histórico): <strong>{{ total_geral|moeda }}</strong>
             </p>
         {% endif %}
+        <p class="total-geral-nota">
+            📒 Fiado a receber (em aberto, fora do caixa):
+            <strong>{{ total_fiado_receber|moeda }}</strong> ·
+            <a href="{{ url_for('vendas_fiado') }}">Ver lista de fiados</a>
+        </p>
 
         <!-- Histórico de vendas -->
         <section class="painel">
@@ -980,6 +985,17 @@
                                             {{ icones_pagamento.get(venda.forma_pagamento, '❔') }}
                                             {{ venda.forma_pagamento }}
                                         </span>
+                                        {% if venda.forma_pagamento == 'Fiado' %}
+                                            <div class="unit">
+                                                {{ venda.fiado_nome or 'Sem nome' }} ·
+                                                {% if venda.fiado_pago_em %}
+                                                    Pago em {{ venda.fiado_pago_em|data_br }}
+                                                    via {{ venda.fiado_forma_pagamento }}
+                                                {% else %}
+                                                    Em aberto
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
                                     </td>
                                     <td class="num valor">{{ venda.valor_total|moeda }}</td>
                                 </tr>

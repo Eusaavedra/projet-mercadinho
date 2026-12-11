@@ -741,6 +741,26 @@
             line-height: 1;
         }
 
+        .campo-fiado {
+            display: grid;
+            gap: 7px;
+            margin: 0 0 14px;
+            padding: 14px;
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            background: #fffbeb;
+        }
+        .campo-fiado[hidden] { display: none; }
+        .campo-fiado label { font-size: 0.85rem; font-weight: 800; }
+        .campo-fiado input {
+            padding: 12px;
+            border: 1.5px solid var(--borda);
+            border-radius: 10px;
+            font: inherit;
+            font-size: 1rem;
+        }
+        .campo-fiado small { color: var(--texto-suave); font-size: 0.78rem; }
+
         .btn-finalizar {
             width: 100%;
             padding: 18px 20px;
@@ -1278,7 +1298,7 @@
                     <fieldset class="formas">
                         <legend>Forma de pagamento</legend>
                         <div class="opcoes-pagamento">
-                            {% for forma in formas_pagamento %}
+                            {% for forma in formas_pagamento_atendimento %}
                                 <label class="opcao-pagamento">
                                     <input
                                         type="radio"
@@ -1293,6 +1313,26 @@
                             {% endfor %}
                         </div>
                     </fieldset>
+
+                    <!-- Nome de quem compra fiado: aparece só no Fiado -->
+                    <div class="campo-fiado" id="campo-fiado" hidden>
+                        <label for="fiado_nome">📒 Nome de quem está comprando fiado</label>
+                        <input
+                            type="text"
+                            id="fiado_nome"
+                            name="fiado_nome"
+                            maxlength="100"
+                            placeholder="Ex.: Maria da Silva"
+                            autocomplete="off"
+                            {% if not itens %}disabled{% endif %}
+                        >
+                        <small>
+                            No fiado o total sobe 30%:
+                            <strong>{{ (total * 1.30)|moeda }}</strong>.
+                            Esse valor fica a receber e não entra no
+                            caixa de hoje.
+                        </small>
+                    </div>
 
                     <!-- Botão grande verde de finalização -->
                     <button
@@ -1336,6 +1376,20 @@
 </div>
 
     <script>
+        // Mostra o campo do nome somente quando Fiado é escolhido.
+        const campoFiado = document.getElementById("campo-fiado");
+        const nomeFiado = document.getElementById("fiado_nome");
+        document.querySelectorAll('input[name="forma_pagamento"]').forEach(function (opcao) {
+            opcao.addEventListener("change", function () {
+                const ehFiado = opcao.checked && opcao.value === "Fiado";
+                if (campoFiado) campoFiado.hidden = !ehFiado;
+                if (nomeFiado) {
+                    nomeFiado.required = ehFiado;
+                    if (ehFiado) nomeFiado.focus();
+                }
+            });
+        });
+
         // Mantém a caixa do leitor sempre pronta para o próximo produto.
         const campoCodigo = document.getElementById("codigo");
         const caixaSugestoes = document.getElementById("sugestoes");

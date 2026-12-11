@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>📒 Vendas Fiado — {{ nome_empresa }}</title>
+    <style>
+        :root {
+            --verde: #16a34a; --verde-claro: #dcfce7;
+            --azul: #2563eb; --azul-claro: #dbeafe;
+            --laranja-claro: #ffedd5; --vermelho-claro: #fee2e2;
+            --texto: #0f172a; --texto-suave: #64748b;
+            --borda: #e2e8f0; --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        .container { width: min(1360px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 34px; }
+        .mensagens { display: grid; gap: 10px; margin-bottom: 20px; }
+        .flash { padding: 14px 16px; border: 1px solid; border-radius: 12px; font-size: 0.93rem; font-weight: 600; }
+        .flash.sucesso { color: #166534; background: var(--verde-claro); border-color: #86efac; }
+        .flash.erro { color: #991b1b; background: var(--vermelho-claro); border-color: #fca5a5; }
+        .flash.aviso { color: #9a3412; background: var(--laranja-claro); border-color: #fdba74; }
+        .flash.info { color: #1e40af; background: var(--azul-claro); border-color: #93c5fd; }
+        .resumo {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 18px; flex-wrap: wrap; padding: 22px; margin-bottom: 20px;
+            background: var(--branco); border: 1px solid var(--borda);
+            border-radius: 20px; box-shadow: var(--sombra);
+        }
+        .resumo h2 { margin: 0; font-size: 1.3rem; }
+        .resumo p { margin: 5px 0 0; color: var(--texto-suave); }
+        .resumo .valor { font-size: 1.8rem; font-weight: 900; color: #b45309; text-align: right; }
+        .resumo .valor small { display: block; font-size: 0.8rem; color: var(--texto-suave); font-weight: 700; }
+        .painel {
+            background: var(--branco); border: 1px solid var(--borda);
+            border-radius: 20px; box-shadow: var(--sombra); overflow: hidden;
+        }
+        .painel-titulo {
+            display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 18px 22px; border-bottom: 1px solid var(--borda);
+        }
+        .painel-titulo h2 { margin: 0; font-size: 1.1rem; }
+        .painel-titulo span { color: var(--texto-suave); font-size: 0.88rem; }
+        .tabela-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 860px; }
+        th, td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borda); }
+        th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); }
+        .num { text-align: right; white-space: nowrap; }
+        .valor { font-weight: 900; }
+        .nome { font-weight: 800; }
+        .detalhe { color: var(--texto-suave); font-size: 0.85rem; margin-top: 4px; }
+        .status { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
+        .status.aberto { color: #9a3412; background: var(--laranja-claro); }
+        .status.pago { color: #166534; background: var(--verde-claro); }
+        .form-pagar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .form-pagar select {
+            padding: 10px; border: 1.5px solid var(--borda);
+            border-radius: 10px; font: inherit; background: #fff;
+        }
+        .btn-pagar {
+            padding: 11px 16px; border: 0; border-radius: 10px;
+            background: var(--verde); color: #fff; font: inherit;
+            font-weight: 800; cursor: pointer;
+        }
+        .btn-pagar:hover { background: #15803d; }
+        .vazio { padding: 42px 22px; text-align: center; color: var(--texto-suave); }
+        .vazio .icone { font-size: 2.4rem; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsivo.css') }}">
+</head>
+<body>
+    <div class="container">
+        {% set pagina_descricao = "Lista de fiados em aberto e pagos." %}
+        {% include '_cabecalho.html' %}
+
+        <div class="layout-principal">
+            {% include 'menu.html' %}
+
+            <main class="conteudo-principal">
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        <div class="mensagens" role="status">
+                            {% for categoria, mensagem in mensagens %}
+                                <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <section class="resumo" aria-label="Resumo dos fiados">
+                    <div>
+                        <h2>📒 Vendas Fiado</h2>
+                        <p>Fiado em aberto fica a receber, fora do caixa.
+                           Ao marcar como pago, o valor entra no caixa
+                           daquele dia.</p>
+                        {% if not caixa_aberto %}
+                            <p><strong>⚠️ O caixa está fechado.</strong>
+                               Abra o caixa antes de receber um fiado.</p>
+                        {% endif %}
+                    </div>
+                    <div class="valor">
+                        <small>Total a receber</small>
+                        {{ total_receber|moeda }}
+                        <small>Já recebido de fiados: {{ total_pago|moeda }}</small>
+                    </div>
+                </section>
+
+                <section class="painel" aria-label="Lista de fiados">
+                    <div class="painel-titulo">
+                        <h2>🧾 Lista de fiados</h2>
+                        <span>Em aberto primeiro, depois os pagos</span>
+                    </div>
+
+                    {% if fiados %}
+                        <div class="tabela-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Quem comprou fiado</th>
+                                        <th>O que comprou</th>
+                                        <th class="num">Valor (com 30%)</th>
+                                        <th>Status</th>
+                                        <th>Pagamento</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fiado in fiados %}
+                                        <tr>
+                                            <td>{{ fiado.data|data_br }}</td>
+                                            <td class="nome">{{ fiado.fiado_nome }}</td>
+                                            <td>
+                                                {% for item in fiado.itens %}
+                                                    <div>{{ item.quantidade }}x {{ item.produto }}</div>
+                                                {% endfor %}
+                                            </td>
+                                            <td class="num valor">{{ fiado.valor_total|moeda }}</td>
+                                            <td>
+                                                {% if fiado.pago %}
+                                                    <span class="status pago">Pago</span>
+                                                    <div class="detalhe">
+                                                        {{ fiado.fiado_pago_em|data_br }} ·
+                                                        {{ fiado.fiado_forma_pagamento }}
+                                                    </div>
+                                                {% else %}
+                                                    <span class="status aberto">Em aberto</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if not fiado.pago %}
+                                                    <form
+                                                        class="form-pagar"
+                                                        method="post"
+                                                        action="{{ url_for('vendas_fiado_pagar', grupo=fiado.grupo) }}"
+                                                        onsubmit="return confirm('Marcar o fiado de {{ fiado.fiado_nome }} como pago?');"
+                                                    >
+                                                        <label>
+                                                            <span class="detalhe">Como pagou?</span><br>
+                                                            <select name="forma_pagamento" required>
+                                                                <option value="">Escolha…</option>
+                                                                {% for forma in formas_pagamento %}
+                                                                    <option value="{{ forma }}">{{ forma }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </label>
+                                                        <button class="btn-pagar" type="submit">
+                                                            ✅ Marcar como pago
+                                                        </button>
+                                                    </form>
+                                                {% else %}
+                                                    <span class="detalhe">—</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="vazio">
+                            <div class="icone" aria-hidden="true">📒</div>
+                            <h3>Nenhum fiado ainda</h3>
+                            <p>Quando uma venda for feita no Fiado, ela aparece aqui.</p>
+                        </div>
+                    {% endif %}
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
