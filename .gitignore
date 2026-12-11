@@ -23,3 +23,7 @@ __pycache__/
 # ==========================================
 Backups/
 Backups_Mensais/
+
+# Chave local da sessão de login — nunca sobe para o GitHub
+.secret_key
+banco/.secret_key

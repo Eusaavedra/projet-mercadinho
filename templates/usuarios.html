@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cabecalho.css') }}">
+    <title>👥 Usuários — {{ nome_empresa }}</title>
+    <style>
+        :root {
+            --verde: #16a34a; --verde-claro: #dcfce7;
+            --azul: #2563eb; --azul-claro: #dbeafe;
+            --laranja-claro: #ffedd5; --vermelho-claro: #fee2e2;
+            --texto: #0f172a; --texto-suave: #64748b;
+            --borda: #e2e8f0; --branco: #ffffff;
+            --sombra: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; color: var(--texto);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+        .container { width: min(1360px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 34px; }
+        .mensagens { display: grid; gap: 10px; margin-bottom: 20px; }
+        .flash { padding: 14px 16px; border: 1px solid; border-radius: 12px; font-size: 0.93rem; font-weight: 600; }
+        .flash.sucesso { color: #166534; background: var(--verde-claro); border-color: #86efac; }
+        .flash.erro { color: #991b1b; background: var(--vermelho-claro); border-color: #fca5a5; }
+        .flash.aviso { color: #9a3412; background: var(--laranja-claro); border-color: #fdba74; }
+        .flash.info { color: #1e40af; background: var(--azul-claro); border-color: #93c5fd; }
+        .resumo {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 18px; flex-wrap: wrap; padding: 22px; margin-bottom: 20px;
+            background: var(--branco); border: 1px solid var(--borda);
+            border-radius: 20px; box-shadow: var(--sombra);
+        }
+        .resumo h2 { margin: 0; font-size: 1.3rem; }
+        .resumo p { margin: 5px 0 0; color: var(--texto-suave); }
+        .resumo .valor { font-size: 1.8rem; font-weight: 900; color: #b45309; text-align: right; }
+        .resumo .valor small { display: block; font-size: 0.8rem; color: var(--texto-suave); font-weight: 700; }
+        .painel {
+            background: var(--branco); border: 1px solid var(--borda);
+            border-radius: 20px; box-shadow: var(--sombra); overflow: hidden;
+        }
+        .painel-titulo {
+            display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 18px 22px; border-bottom: 1px solid var(--borda);
+        }
+        .painel-titulo h2 { margin: 0; font-size: 1.1rem; }
+        .painel-titulo span { color: var(--texto-suave); font-size: 0.88rem; }
+        .tabela-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 860px; }
+        th, td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borda); }
+        th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--texto-suave); }
+        .num { text-align: right; white-space: nowrap; }
+        .valor { font-weight: 900; }
+        .nome { font-weight: 800; }
+        .detalhe { color: var(--texto-suave); font-size: 0.85rem; margin-top: 4px; }
+        .status { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
+        .status.aberto { color: #9a3412; background: var(--laranja-claro); }
+        .status.pago { color: #166534; background: var(--verde-claro); }
+        .form-pagar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .form-pagar select {
+            padding: 10px; border: 1.5px solid var(--borda);
+            border-radius: 10px; font: inherit; background: #fff;
+        }
+        .btn-pagar {
+            padding: 11px 16px; border: 0; border-radius: 10px;
+            background: var(--verde); color: #fff; font: inherit;
+            font-weight: 800; cursor: pointer;
+        }
+        .btn-pagar:hover { background: #15803d; }
+        .vazio { padding: 42px 22px; text-align: center; color: var(--texto-suave); }
+        .vazio .icone { font-size: 2.4rem; }
+
+        /* ============================================================
+           LAYOUT COM MENU LATERAL
+           ============================================================ */
+        .layout-principal {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .menu-lateral {
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex-shrink: 0;
+        }
+
+        .menu-navegacao {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--texto);
+            background: #fff;
+            border: 1px solid var(--borda);
+            transition: all 0.18s ease;
+        }
+
+        .menu-item:hover {
+            transform: translateX(4px);
+            border-color: var(--azul);
+            background: var(--azul-claro);
+        }
+
+        .menu-item.ativo {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px -10px rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-icone {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .menu-texto {
+            flex: 1;
+        }
+
+        .conteudo-principal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (max-width: 900px) {
+            .layout-principal {
+                flex-direction: column;
+            }
+
+            .menu-lateral {
+                width: 100%;
+                position: static;
+                top: auto;
+            }
+
+            .menu-navegacao {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .menu-item {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+
+            .menu-item:hover {
+                transform: translateY(-2px);
+            }
+        }
+
+        .form-usuario { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; padding:20px 22px; }
+        .form-usuario label { display:block; font-weight:800; margin-bottom:6px; }
+        .form-usuario input, .form-usuario select { width:100%; padding:11px 12px; border:1px solid #cbd5e1; border-radius:12px; font-size:1rem; background:#fff; }
+        .btn { padding:11px 16px; border:0; border-radius:12px; font-weight:900; cursor:pointer; }
+        .btn-azul { background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+        .btn-claro { background:#e2e8f0; color:#0f172a; }
+        .acoes { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+        .acoes input { width:130px; padding:9px 10px; border:1px solid #cbd5e1; border-radius:10px; }
+        .badge-admin { color:#1e40af; background:#dbeafe; }
+        .badge-func { color:#166534; background:#dcfce7; }
+        .badge-inativo { color:#991b1b; background:#fee2e2; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsivo.css') }}">
+</head>
+<body>
+    <div class="container">
+        {% set pagina_descricao = "Quem pode entrar no sistema e o que cada pessoa pode fazer." %}
+        {% include '_cabecalho.html' %}
+
+        <div class="layout-principal">
+            {% include 'menu.html' %}
+
+            <main class="conteudo-principal">
+                {% with mensagens = get_flashed_messages(with_categories=true) %}
+                    {% if mensagens %}
+                        <div class="mensagens" role="status">
+                            {% for categoria, mensagem in mensagens %}
+                                <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <section class="resumo" aria-label="Resumo dos usuários">
+                    <div>
+                        <h2>👥 Usuários</h2>
+                        <p>Cada funcionário entra com seu login e senha e só
+                           mexe no que está liberado para ele. Na troca de
+                           turno, ele fecha o caixa dele, sai, e o próximo
+                           abre um caixa novo.</p>
+                    </div>
+                </section>
+
+                <section class="painel" aria-label="Novo usuário" style="margin-bottom:20px;">
+                    <div class="painel-titulo">
+                        <h2>➕ Novo usuário</h2>
+                        <span>Só a administradora cadastra</span>
+                    </div>
+                    <form class="form-usuario" method="post" action="{{ url_for('usuarios') }}">
+                        <div>
+                            <label for="nome">Nome da pessoa</label>
+                            <input id="nome" name="nome" type="text" value="{{ form.nome }}" required>
+                        </div>
+                        <div>
+                            <label for="usuario">Usuário</label>
+                            <input id="usuario" name="usuario" type="text" value="{{ form.usuario }}" required>
+                        </div>
+                        <div>
+                            <label for="perfil">Perfil</label>
+                            <select id="perfil" name="perfil">
+                                <option value="funcionario" {% if form.perfil == 'funcionario' %}selected{% endif %}>Funcionário</option>
+                                <option value="admin" {% if form.perfil == 'admin' %}selected{% endif %}>Administradora</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="senha">Senha</label>
+                            <input id="senha" name="senha" type="password" required>
+                        </div>
+                        <div>
+                            <label for="confirmacao">Repita a senha</label>
+                            <input id="confirmacao" name="confirmacao" type="password" required>
+                        </div>
+                        <div style="align-self:end;">
+                            <button class="btn btn-azul" type="submit">Criar usuário</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="painel" aria-label="Lista de usuários">
+                    <div class="painel-titulo">
+                        <h2>🧾 Quem tem acesso</h2>
+                        <span>Desativado não consegue entrar</span>
+                    </div>
+                    <div class="tabela-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Usuário</th>
+                                    <th>Perfil</th>
+                                    <th>Situação</th>
+                                    <th>Último acesso</th>
+                                    <th>Senha / acesso</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in usuarios %}
+                                <tr>
+                                    <td class="nome">{{ u.nome }}{% if usuario_atual and u.id == usuario_atual.id %} (você){% endif %}</td>
+                                    <td>{{ u.usuario }}</td>
+                                    <td>
+                                        <span class="status {{ 'badge-admin' if u.perfil == 'admin' else 'badge-func' }}">
+                                            {{ rotulos_perfil[u.perfil] }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if u.ativo %}
+                                            <span class="status pago">Ativo</span>
+                                        {% else %}
+                                            <span class="status badge-inativo">Desativado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ u.ultimo_login_em|data_br if u.ultimo_login_em else '—' }}</td>
+                                    <td>
+                                        <div class="acoes">
+                                            <form class="acoes" method="post" action="{{ url_for('usuario_redefinir_senha', usuario_id=u.id) }}">
+                                                <input name="senha" type="password" placeholder="Nova senha" required>
+                                                <input name="confirmacao" type="password" placeholder="Repita" required>
+                                                <button class="btn btn-claro" type="submit">Trocar senha</button>
+                                            </form>
+                                            <form method="post" action="{{ url_for('usuario_alternar_ativo', usuario_id=u.id) }}"
+                                                  onsubmit="return confirm('{{ 'Desativar' if u.ativo else 'Ativar' }} {{ u.nome }}?');">
+                                                <button class="btn btn-claro" type="submit">
+                                                    {{ 'Desativar' if u.ativo else 'Ativar' }}
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -1061,16 +1061,14 @@
                         <button type="button" onclick="document.getElementById('modal-abertura').style.display='none'" style="position:absolute; top:8px; right:12px; border:none; background:none; font-size:1.4rem; cursor:pointer;">✕</button>
                         <form class="form-abertura" method="post" action="{{ url_for('abrir_caixa') }}">
                     <div class="campo">
-                        <label for="operador">👤 Operador do dia</label>
-                        <input
-                            id="operador"
-                            name="operador"
-                            type="text"
-                            placeholder="Nome do operador"
-                            maxlength="100"
-                        >
+                        <label>👤 Operador do caixa</label>
+                        <p style="margin:6px 0;font-weight:800;">
+                            {{ usuario_atual.nome if usuario_atual else '' }}
+                        </p>
                         <small>
-                            Nome de quem está operando o caixa hoje.
+                            O caixa abre no nome de quem está logado.
+                            Na troca de pessoa, feche este caixa, saia do
+                            sistema e o próximo abre um caixa novo.
                         </small>
                     </div>
 
