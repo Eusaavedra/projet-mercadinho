@@ -933,12 +933,14 @@
                                             </form>
                                             #}
 
+                                            {% if eh_admin %}
                                             <a
                                                 class="btn-mini btn-editar"
                                                 href="{{ url_for('editar_produto', produto_id=produto.id) }}"
                                             >
                                                 ✏️ Editar
                                             </a>
+                                            {% endif %}
                                         </div>
                                     </td>
                                 </tr>
@@ -956,7 +958,7 @@
                     <span class="icone" aria-hidden="true">🛒</span>
                     <h3>Nenhum produto cadastrado</h3>
                     <p>Cadastre o primeiro produto para começar a vender.</p>
-                    <a class="btn btn-azul" href="{{ url_for('cadastrar') }}">➕ Novo Produto</a>
+                    {% if eh_admin %}<a class="btn btn-azul" href="{{ url_for('cadastrar') }}">➕ Novo Produto</a>{% endif %}
                 </div>
             {% endif %}
         </section>

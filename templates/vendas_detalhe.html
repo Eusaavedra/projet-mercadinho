@@ -858,6 +858,14 @@
                     <div>
                         <h3>Venda finalizada</h3>
                         <p>Forma de pagamento: {{ venda.forma_pagamento }}</p>
+                        {% if venda.forma_pagamento == 'Fiado' %}
+                            <p>📒 Fiado de: {{ venda.fiado_nome or 'Sem nome' }} ·
+                            {% if venda.fiado_pago_em %}
+                                Pago em {{ venda.fiado_pago_em|data_br }} via {{ venda.fiado_forma_pagamento }}
+                            {% else %}
+                                Em aberto (a receber)
+                            {% endif %}</p>
+                        {% endif %}
                     </div>
                     <div class="detalhe-total">
                         <span class="valor">{{ venda.valor_total|moeda }}</span>

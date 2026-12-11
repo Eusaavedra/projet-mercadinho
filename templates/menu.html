@@ -5,10 +5,12 @@
             <span class="menu-icone">🧾</span>
             <span class="menu-texto">Atendimento</span>
         </a>
+        {% if eh_admin %}
         <a class="menu-item {% if request.endpoint == 'cadastrar' %}ativo{% endif %}" href="{{ url_for('cadastrar') }}">
             <span class="menu-icone">➕</span>
             <span class="menu-texto">Novo Produto</span>
         </a>
+        {% endif %}
         <a class="menu-item {% if request.endpoint == 'estoque' %}ativo{% endif %}" href="{{ url_for('estoque') }}">
             <span class="menu-icone">📦</span>
             <span class="menu-texto">Estoque</span>
@@ -26,17 +28,46 @@
             <span class="menu-icone">💰</span>
             <span class="menu-texto">Caixa</span>
         </a>
+        {% if eh_admin %}
         <a class="menu-item {% if request.endpoint == 'historico_caixa' %}ativo{% endif %}" href="{{ url_for('historico_caixa') }}">
             <span class="menu-icone">📚</span>
             <span class="menu-texto">Histórico de Caixa</span>
         </a>
+        {% endif %}
+        {% if eh_admin %}
         <a class="menu-item {% if request.endpoint == 'vendas' %}ativo{% endif %}" href="{{ url_for('vendas') }}">
             <span class="menu-icone">📈</span>
             <span class="menu-texto">Relatório de Vendas</span>
         </a>
+        {% endif %}
+        <a class="menu-item {% if request.endpoint in ('vendas_fiado','vendas_fiado_pagar') %}ativo{% endif %}" href="{{ url_for('vendas_fiado') }}">
+            <span class="menu-icone">📒</span>
+            <span class="menu-texto">Vendas Fiado</span>
+        </a>
+        {% if eh_admin %}
         <a class="menu-item {% if request.endpoint == 'estatisticas' %}ativo{% endif %}" href="{{ url_for('estatisticas') }}">
             <span class="menu-icone">📉</span>
             <span class="menu-texto">Estatísticas</span>
         </a>
+        {% endif %}
+        {% if eh_admin %}
+        <a class="menu-item {% if request.endpoint == 'usuarios' %}ativo{% endif %}" href="{{ url_for('usuarios') }}">
+            <span class="menu-icone">👥</span>
+            <span class="menu-texto">Usuários</span>
+        </a>
+        {% endif %}
     </nav>
+    {% if usuario_atual %}
+    <div style="margin-top:14px;padding:14px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;">
+        <div style="font-weight:800;color:#0f172a;">👤 {{ usuario_atual.nome }}</div>
+        <div style="font-size:0.85rem;color:#64748b;margin:2px 0 10px;">
+            {{ rotulos_perfil[usuario_atual.perfil] }} · {{ usuario_atual.usuario }}
+        </div>
+        <form method="post" action="{{ url_for('sair') }}">
+            <button type="submit" style="width:100%;padding:10px;border:0;border-radius:10px;background:#0f172a;color:#fff;font-weight:800;cursor:pointer;">
+                Sair
+            </button>
+        </form>
+    </div>
+    {% endif %}
 </aside>

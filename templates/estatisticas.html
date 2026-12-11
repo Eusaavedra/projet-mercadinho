@@ -697,21 +697,26 @@
             <article class="periodo-card" style="--cor: #7c3aed;">
                 <div class="rotulo">💰 Total geral</div>
                 <div class="valor">{{ total_geral|moeda }}</div>
-                <div class="quantidade">Todo o histórico</div>
+                <div class="quantidade">Recebido em todo o histórico</div>
             </article>
         </section>
+        <p class="periodo-total">
+            📒 Fiado a receber (em aberto, fora do caixa):
+            <strong>{{ total_fiado_receber|moeda }}</strong> ·
+            <a href="{{ url_for('vendas_fiado') }}">Ver lista de fiados</a>
+        </p>
 
         {% if tem_vendas_periodo %}
             <!-- Total do período filtrado -->
             <p class="periodo-total">
-                📊 Total do período ({{ periodo.descricao }}):
+                📊 Total recebido no período ({{ periodo.descricao }}):
                 <strong>{{ total_periodo|moeda }}</strong>
                 · {{ quantidade_periodo }} venda(s)
             </p>
             <div class="grade-graficos">
                 <section class="painel">
                     <div class="painel-titulo">
-                        <h2>🥧 Vendas por pagamento</h2>
+                        <h2>🥧 Recebido por pagamento</h2>
                         <span>Faturamento por forma</span>
                     </div>
                     <div class="grafico">

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👋 Primeiro acesso — {{ nome_empresa }}</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: grid; place-items: center;
+            padding: 24px; color: #0f172a;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            background: linear-gradient(160deg, #eff6ff, #f0fdf4);
+        }
+        .cartao {
+            width: min(460px, 100%); background: #fff; border: 1px solid #e2e8f0;
+            border-radius: 20px; padding: 28px;
+            box-shadow: 0 18px 50px -24px rgba(15, 23, 42, 0.28);
+        }
+        .marca { text-align: center; margin-bottom: 16px; }
+        .marca img { width: 84px; height: 84px; object-fit: contain; }
+        .marca h1 { margin: 8px 0 2px; font-size: 1.35rem; }
+        .marca p { margin: 0; color: #64748b; }
+        .mensagens { display: grid; gap: 10px; margin-bottom: 16px; }
+        .flash { padding: 12px 14px; border: 1px solid; border-radius: 12px; font-weight: 600; }
+        .flash.sucesso { color: #166534; background: #dcfce7; border-color: #86efac; }
+        .flash.erro { color: #991b1b; background: #fee2e2; border-color: #fca5a5; }
+        .flash.aviso { color: #9a3412; background: #ffedd5; border-color: #fdba74; }
+        .flash.info { color: #1e40af; background: #dbeafe; border-color: #93c5fd; }
+        label { display: block; font-weight: 800; margin: 14px 0 6px; }
+        input {
+            width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1;
+            border-radius: 12px; font-size: 1rem;
+        }
+        small { color: #64748b; }
+        button {
+            width: 100%; margin-top: 20px; padding: 13px; border: 0;
+            border-radius: 12px; background: linear-gradient(135deg, #16a34a, #15803d);
+            color: #fff; font-size: 1rem; font-weight: 900; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <main class="cartao">
+        <div class="marca">
+            {% if logo_empresa %}
+                <img src="{{ url_for('static', filename=logo_empresa) }}" alt="Logo {{ nome_empresa }}">
+            {% endif %}
+            <h1>{{ nome_empresa }}</h1>
+            <p>Primeiro acesso do {{ nome_sistema }}</p>
+        </div>
+
+        <p>
+            Ainda não existe nenhum usuário. Crie agora a conta da
+            <strong>administradora (dona da loja)</strong>. Depois, dentro
+            do sistema, ela cadastra cada funcionário em <strong>Usuários</strong>.
+        </p>
+
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                <div class="mensagens" role="status">
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="flash {{ categoria }}">{{ mensagem }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('primeiro_acesso') }}">
+            <label for="nome">Nome da administradora</label>
+            <input id="nome" name="nome" type="text" autocomplete="name"
+                   value="{{ form.nome }}" required autofocus>
+
+            <label for="usuario">Usuário para entrar</label>
+            <input id="usuario" name="usuario" type="text" autocomplete="username"
+                   value="{{ form.usuario }}" required>
+            <small>De 3 a 30 caracteres: letras, números, ponto, hífen ou underline.</small>
+
+            <label for="senha">Senha</label>
+            <input id="senha" name="senha" type="password"
+                   autocomplete="new-password" required>
+            <small>Pelo menos 4 caracteres. Guarde bem: é a senha da dona.</small>
+
+            <label for="confirmacao">Repita a senha</label>
+            <input id="confirmacao" name="confirmacao" type="password"
+                   autocomplete="new-password" required>
+
+            <button type="submit">Criar conta e entrar</button>
+        </form>
+    </main>
+</body>
+</html>

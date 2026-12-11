@@ -42,6 +42,8 @@ else:
 # ==========================================
 # ==========================================
 import math
+import re
+import secrets
 import sqlite3
 import uuid
 from datetime import date, datetime, timedelta
@@ -58,6 +60,7 @@ from flask import (
     session,
     url_for,
 )
+from werkzeug.security import check_password_hash, generate_password_hash
 
 
 # ============================================================
@@ -81,6 +84,12 @@ FORMAS_PAGAMENTO = (
 # Forma usada para vendas antigas, registradas antes dessa melhoria.
 FORMA_NAO_INFORMADA = "Não informado"
 
+# Venda fiado: só existe no Atendimento. Ela não é dinheiro recebido no
+# dia da venda; vira recebimento apenas quando é marcada como paga.
+FORMA_FIADO = "Fiado"
+FORMAS_PAGAMENTO_ATENDIMENTO = FORMAS_PAGAMENTO + (FORMA_FIADO,)
+ACRESCIMO_FIADO = 1.30  # fiado soma 30% ao total (R$ 30 -> R$ 39)
+
 # Chave da sessão onde o carrinho do atendimento fica guardado.
 CARRINHO_CHAVE = "carrinho"
 
@@ -90,6 +99,7 @@ ICONES_PAGAMENTO = {
     "Pix": "⚡",
     "Cartão Crédito": "💳",
     "Cartão Débito": "💳",
+    "Fiado": "📒",
     "Não informado": "❔",
 }
 
@@ -98,6 +108,7 @@ CORES_PAGAMENTO = {
     "Pix": "#0d9488",
     "Cartão Crédito": "#7c3aed",
     "Cartão Débito": "#f97316",
+    "Fiado": "#b45309",
     "Não informado": "#94a3b8",
 }
 
@@ -121,9 +132,52 @@ ICONE_EMPRESA = "🏪" if not LOGO_EMPRESA else None
 
 app = Flask(__name__)
 
-# Usada para assinar o cookie de sessão, onde ficam as mensagens flash.
-# Em produção, configure a variável de ambiente SECRET_KEY.
-app.secret_key = os.environ.get("SECRET_KEY", "mercadinho-sistema-local")
+# Sessão fica aberta durante o turno (até 12 horas) e o cookie não é
+# acessível por JavaScript da página.
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=12)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+
+def _obter_chave_sessao():
+    """
+    Chave que assina o cookie de login/sessão.
+
+    Usa SECRET_KEY do ambiente quando existir. Senão, gera uma chave
+    aleatória uma única vez e guarda em arquivo local ao lado do banco
+    (banco/.secret_key), fora do Git. Assim a sessão continua válida
+    ao reiniciar o sistema, sem segredo fixo no código.
+    """
+    chave_ambiente = os.environ.get("SECRET_KEY")
+    if chave_ambiente:
+        return chave_ambiente
+    try:
+        BANCO_DADOS.parent.mkdir(parents=True, exist_ok=True)
+        arquivo = BANCO_DADOS.parent / ".secret_key"
+        if arquivo.exists():
+            chave = arquivo.read_text(encoding="utf-8").strip()
+            if len(chave) >= 32:
+                return chave
+        chave = secrets.token_hex(32)
+        arquivo.write_text(chave, encoding="utf-8")
+        try:
+            arquivo.chmod(0o600)
+        except OSError:
+            pass
+        return chave
+    except OSError:
+        # Sem conseguir gravar (pasta somente leitura), usa chave da
+        # execução atual: o login funciona, mas pede senha ao reiniciar.
+        return secrets.token_hex(32)
+
+
+app.secret_key = _obter_chave_sessao()
+
+# Perfis de acesso. A dona é "admin"; os demais são "funcionario".
+PERFIL_ADMIN = "admin"
+PERFIL_FUNCIONARIO = "funcionario"
+PERFIS = (PERFIL_ADMIN, PERFIL_FUNCIONARIO)
+ROTULOS_PERFIL = {PERFIL_ADMIN: "Administradora", PERFIL_FUNCIONARIO: "Funcionário"}
 
 
 # ============================================================
@@ -161,10 +215,24 @@ def preparar_banco():
 
     Nenhum dado é apagado: as vendas antigas recebem 'Não informado'.
     """
+    BANCO_DADOS.parent.mkdir(parents=True, exist_ok=True)
     conexao = obter_conexao()
 
     conexao.executescript(
         """
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome            TEXT    NOT NULL,
+            usuario         TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+            senha_hash      TEXT    NOT NULL,
+            perfil          TEXT    NOT NULL DEFAULT 'funcionario'
+                            CHECK (perfil IN ('admin', 'funcionario')),
+            ativo           INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+            criado_em       TEXT    NOT NULL,
+            atualizado_em   TEXT,
+            ultimo_login_em TEXT
+        );
+
         CREATE TABLE IF NOT EXISTS produtos (
             id          INTEGER PRIMARY KEY AUTOINCREMENT,
             nome        TEXT    NOT NULL,
@@ -185,6 +253,9 @@ def preparar_banco():
             valor_total     REAL    NOT NULL CHECK (valor_total >= 0),
             forma_pagamento TEXT    NOT NULL DEFAULT 'Não informado',
             grupo_id        TEXT,
+            fiado_nome              TEXT,
+            fiado_pago_em           TEXT,
+            fiado_forma_pagamento   TEXT,
             FOREIGN KEY (produto_id) REFERENCES produtos(id) ON DELETE RESTRICT
         );
 
@@ -233,6 +304,24 @@ def preparar_banco():
         "CREATE INDEX IF NOT EXISTS idx_vendas_grupo ON vendas(grupo_id)"
     )
 
+    # Migração da venda fiado em bancos antigos: nome de quem comprou
+    # fiado e, quando pagar, a data e a forma do pagamento. As vendas
+    # antigas ficam com esses campos nulos, sem apagar nenhum dado.
+    for coluna_fiado in (
+        "fiado_nome",
+        "fiado_pago_em",
+        "fiado_forma_pagamento",
+    ):
+        if coluna_fiado not in colunas:
+            conexao.execute(
+                f"ALTER TABLE vendas ADD COLUMN {coluna_fiado} TEXT"
+            )
+
+    conexao.execute(
+        "CREATE INDEX IF NOT EXISTS idx_vendas_fiado "
+        "ON vendas(forma_pagamento, fiado_pago_em)"
+    )
+
     # Migração para bancos antigos da tabela de produtos.
     colunas_produtos = [
         linha["name"] for linha in conexao.execute("PRAGMA table_info(produtos)")
@@ -252,12 +341,26 @@ def preparar_banco():
         "ON produtos(codigo_barras)"
     )
 
+    # Quem registrou a venda e quem recebeu o fiado (login). Vendas
+    # antigas ficam com esses campos nulos, sem apagar nenhum dado.
+    for coluna_venda in ("operador", "fiado_pago_por"):
+        if coluna_venda not in colunas:
+            conexao.execute(
+                f"ALTER TABLE vendas ADD COLUMN {coluna_venda} TEXT"
+            )
+
     # Migração para bancos antigos da tabela de caixas.
     colunas_caixas = [
         linha["name"] for linha in conexao.execute("PRAGMA table_info(caixas)")
     ]
     if "operador" not in colunas_caixas:
         conexao.execute("ALTER TABLE caixas ADD COLUMN operador TEXT")
+    # usuario_id liga o caixa a quem abriu (troca de turno). Caixas
+    # antigos ficam nulos e são tratados como legado, sem travar a loja.
+    if "usuario_id" not in colunas_caixas:
+        conexao.execute("ALTER TABLE caixas ADD COLUMN usuario_id INTEGER")
+    if "fechado_por" not in colunas_caixas:
+        conexao.execute("ALTER TABLE caixas ADD COLUMN fechado_por TEXT")
 
     conexao.commit()
 
@@ -271,6 +374,7 @@ def injetar_variaveis_globais():
     """Deixa formas de pagamento, ícones, cores e dados do cliente disponíveis em todo template."""
     return {
         "formas_pagamento": FORMAS_PAGAMENTO,
+        "formas_pagamento_atendimento": FORMAS_PAGAMENTO_ATENDIMENTO,
         "icones_pagamento": ICONES_PAGAMENTO,
         "cores_pagamento": CORES_PAGAMENTO,
         "nome_sistema": NOME_SISTEMA,
@@ -281,6 +385,9 @@ def injetar_variaveis_globais():
         "icone_empresa": ICONE_EMPRESA if not LOGO_EMPRESA else None,
         # NOVO: quantidade de produtos vencendo em até 15 dias (aviso global).
         "produtos_vencendo": contar_produtos_vencendo(),
+        "usuario_atual": usuario_atual(),
+        "eh_admin": bool(usuario_atual() and usuario_atual()["perfil"] == PERFIL_ADMIN),
+        "rotulos_perfil": ROTULOS_PERFIL,
     }
 
 
@@ -416,6 +523,41 @@ def _montar_resumo_pagamento(registros):
     return list(resultado.values())
 
 
+# Recebimentos são o que realmente entrou no caixa:
+# - venda normal entra no dia da venda, na forma escolhida;
+# - venda fiado em aberto não entra; quando é marcada como paga, entra
+#   no dia do pagamento, na forma escolhida ao pagar (Dinheiro/Pix/Cartão).
+SQL_RECEBIMENTOS = """
+    (
+        SELECT data AS data_recebimento, forma_pagamento, valor_total,
+               grupo_id, id
+        FROM vendas
+        WHERE forma_pagamento <> 'Fiado'
+        UNION ALL
+        SELECT fiado_pago_em AS data_recebimento,
+               fiado_forma_pagamento AS forma_pagamento,
+               valor_total, grupo_id, id
+        FROM vendas
+        WHERE forma_pagamento = 'Fiado'
+          AND fiado_pago_em IS NOT NULL
+          AND fiado_forma_pagamento IS NOT NULL
+    )
+"""
+
+
+def obter_total_fiado_receber():
+    """Total dos fiados ainda em aberto (a receber, fora do caixa)."""
+    conexao = obter_conexao()
+    linha = conexao.execute(
+        """
+        SELECT COALESCE(SUM(valor_total), 0) AS total
+        FROM vendas
+        WHERE forma_pagamento = 'Fiado' AND fiado_pago_em IS NULL
+        """
+    ).fetchone()
+    return round(linha["total"], 2)
+
+
 def obter_totais_por_pagamento(data_inicio=None, data_fim=None):
     """
     Retorna os totais agrupados por forma de pagamento.
@@ -430,7 +572,7 @@ def obter_totais_por_pagamento(data_inicio=None, data_fim=None):
     if data_inicio is not None or data_fim is not None:
         di = data_inicio if data_inicio is not None else data_fim
         df = data_fim if data_fim is not None else data_inicio
-        where = "WHERE date(data) BETWEEN ? AND ?"
+        where = "WHERE date(data_recebimento) BETWEEN ? AND ?"
         params = [di.strftime("%Y-%m-%d"), df.strftime("%Y-%m-%d")]
 
     registros = conexao.execute(
@@ -439,7 +581,7 @@ def obter_totais_por_pagamento(data_inicio=None, data_fim=None):
                COUNT(DISTINCT COALESCE(grupo_id, 'antiga-' || id))
                    AS quantidade,
                COALESCE(SUM(valor_total), 0) AS total
-        FROM vendas
+        FROM {SQL_RECEBIMENTOS} AS recebimentos
         {where}
         GROUP BY forma_pagamento
         """,
@@ -454,7 +596,7 @@ def obter_caixa_aberto():
     conexao = obter_conexao()
     return conexao.execute(
         """
-        SELECT id, aberto_em, valor_inicial, operador
+        SELECT id, aberto_em, valor_inicial, operador, usuario_id, fechado_por
         FROM caixas
         WHERE status = 'aberto'
         ORDER BY id DESC
@@ -465,25 +607,28 @@ def obter_caixa_aberto():
 
 def obter_resumo_pagamento_caixa(aberto_em, fechado_em=None):
     """
-    Totais por forma de pagamento das vendas feitas durante um caixa.
+    Totais recebidos por forma de pagamento durante um caixa.
+
+    Fiado em aberto fica fora; fiado pago durante o caixa entra na
+    forma escolhida no pagamento.
 
     O caixa é delimitado por data e hora (não apenas por dia), então dois
     caixas abertos no mesmo dia não misturam as vendas.
     """
     conexao = obter_conexao()
 
-    sql = """
+    sql = f"""
         SELECT forma_pagamento,
                COUNT(DISTINCT COALESCE(grupo_id, 'antiga-' || id))
                    AS quantidade,
                COALESCE(SUM(valor_total), 0) AS total
-        FROM vendas
-        WHERE data >= ?
+        FROM {SQL_RECEBIMENTOS} AS recebimentos
+        WHERE data_recebimento >= ?
     """
     params = [aberto_em]
 
     if fechado_em is not None:
-        sql += " AND data <= ?"
+        sql += " AND data_recebimento <= ?"
         params.append(fechado_em)
 
     sql += " GROUP BY forma_pagamento"
@@ -493,15 +638,15 @@ def obter_resumo_pagamento_caixa(aberto_em, fechado_em=None):
 
 
 def obter_total_periodo(data_inicio):
-    """Soma vendas desde uma data (AAAA-MM-DD), inclusive."""
+    """Soma recebimentos desde uma data (AAAA-MM-DD), inclusive."""
     conexao = obter_conexao()
     return conexao.execute(
-        """
+        f"""
         SELECT COUNT(DISTINCT COALESCE(grupo_id, 'antiga-' || id))
                    AS quantidade,
                COALESCE(SUM(valor_total), 0) AS total
-        FROM vendas
-        WHERE date(data) >= ?
+        FROM {SQL_RECEBIMENTOS} AS recebimentos
+        WHERE date(data_recebimento) >= ?
         """,
         (data_inicio,),
     ).fetchone()
@@ -811,6 +956,423 @@ def obter_resultados_busca(conexao, termo):
         resultados[produto["id"]] = produto
 
     return list(resultados.values())
+
+
+# ============================================================
+# 4.1 LOGIN, USUÁRIOS E PERMISSÕES
+# ============================================================
+#
+# Cada pessoa entra com seu login/senha e só mexe no que está
+# liberado para o perfil dela. A conferência é feita no servidor
+# (before_request), não só escondendo itens do menu.
+#
+# - admin (dona): tudo, incluindo produtos, relatórios e usuários.
+# - funcionario: Atendimento, Vendas Fiado, consultar Estoque e
+#   abrir/fechar o caixa do próprio turno.
+
+# Rotas que só a administradora pode abrir, mesmo digitando o endereço.
+ENDPOINTS_ADMIN = {
+    "cadastrar",
+    "editar_produto",
+    "excluir_produto",
+    "vender",  # venda avulsa antiga: funcionário vende pelo Atendimento
+    "vendas",
+    "venda_detalhe",
+    "historico_caixa",
+    "estatisticas",
+    "usuarios",
+    "usuario_redefinir_senha",
+    "usuario_alternar_ativo",
+}
+
+# Rotas abertas sem login (arquivos estáticos também são liberados).
+ENDPOINTS_PUBLICOS = {"login", "primeiro_acesso", "static"}
+
+_PADRAO_USUARIO = re.compile(r"^[A-Za-z0-9._-]{3,30}$")
+
+
+def existe_algum_usuario():
+    """True quando já existe pelo menos um usuário cadastrado."""
+    try:
+        linha = obter_conexao().execute(
+            "SELECT COUNT(*) AS total FROM usuarios"
+        ).fetchone()
+        return bool(linha and linha["total"])
+    except sqlite3.Error:
+        return False
+
+
+def usuario_atual():
+    """Usuário logado (ativo) desta sessão, ou None."""
+    if "usuario_atual" in g:
+        return g.usuario_atual
+    usuario = None
+    usuario_id = session.get("usuario_id")
+    if usuario_id:
+        try:
+            usuario = obter_conexao().execute(
+                """
+                SELECT id, nome, usuario, perfil, ativo
+                FROM usuarios
+                WHERE id = ? AND ativo = 1
+                """,
+                (usuario_id,),
+            ).fetchone()
+        except sqlite3.Error:
+            usuario = None
+    g.usuario_atual = usuario
+    return usuario
+
+
+def _validar_novo_usuario(nome, usuario, senha, confirmacao):
+    """Valida nome/usuário/senha. Retorna lista de erros em português."""
+    erros = []
+    if len(nome) < 2:
+        erros.append("Informe o nome da pessoa.")
+    if len(nome) > 100:
+        erros.append("O nome deve ter no máximo 100 caracteres.")
+    if not _PADRAO_USUARIO.match(usuario):
+        erros.append(
+            "O usuário deve ter de 3 a 30 caracteres, só com letras, "
+            "números, ponto, hífen ou underline (ex.: maria.silva)."
+        )
+    if len(senha) < 4:
+        erros.append("A senha deve ter pelo menos 4 caracteres.")
+    if senha != confirmacao:
+        erros.append("A confirmação da senha não confere.")
+    return erros
+
+
+def _criar_usuario(nome, usuario, senha, perfil):
+    """Cria usuário com senha em hash. Retorna (id, erro)."""
+    agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conexao = obter_conexao()
+    try:
+        cursor = conexao.execute(
+            """
+            INSERT INTO usuarios
+                (nome, usuario, senha_hash, perfil, ativo, criado_em)
+            VALUES (?, ?, ?, ?, 1, ?)
+            """,
+            (nome, usuario, generate_password_hash(senha), perfil, agora),
+        )
+        conexao.commit()
+        return cursor.lastrowid, None
+    except sqlite3.IntegrityError:
+        conexao.rollback()
+        return None, "Já existe um usuário com esse login. Escolha outro."
+    except sqlite3.Error:
+        conexao.rollback()
+        app.logger.exception("Erro ao criar usuário.")
+        return None, "Não foi possível criar o usuário. Tente novamente."
+
+
+def _entrar_na_sessao(usuario_id):
+    """Abre a sessão do usuário, limpando carrinho da pessoa anterior."""
+    session.clear()
+    session["usuario_id"] = usuario_id
+    session.permanent = True
+    g.pop("usuario_atual", None)
+
+
+def bloqueio_caixa_de_outra_pessoa(caixa_aberto):
+    """
+    Mensagem de bloqueio quando o caixa aberto é de outra pessoa.
+
+    Admin pode mexer em emergência. Caixa antigo sem usuario_id
+    (legado, de antes do login) não trava a loja.
+    """
+    usuario = usuario_atual()
+    if caixa_aberto is None or usuario is None:
+        return None
+    if usuario["perfil"] == PERFIL_ADMIN:
+        return None
+    dono_id = caixa_aberto["usuario_id"]
+    if dono_id is None or dono_id == usuario["id"]:
+        return None
+    dono = caixa_aberto["operador"] or "outra pessoa"
+    return (
+        f"O caixa aberto é de {dono}. Essa pessoa precisa fechar o "
+        "caixa dela primeiro, para depois você abrir o seu."
+    )
+
+
+@app.before_request
+def exigir_login_e_permissao():
+    """Login obrigatório e permissão por perfil em todas as telas."""
+    if request.endpoint in ENDPOINTS_PUBLICOS:
+        return None
+
+    # Primeiro acesso: ainda não existe nenhum usuário, então a dona
+    # cria a conta dela. Não existe senha padrão.
+    if not existe_algum_usuario():
+        return redirect(url_for("primeiro_acesso"))
+
+    usuario = usuario_atual()
+    if usuario is None:
+        session.pop("usuario_id", None)
+        destino = request.full_path if request.method == "GET" else None
+        if destino and destino.startswith("/") and not destino.startswith("//"):
+            return redirect(url_for("login", proximo=destino))
+        return redirect(url_for("login"))
+
+    if (
+        request.endpoint in ENDPOINTS_ADMIN
+        and usuario["perfil"] != PERFIL_ADMIN
+    ):
+        flash(
+            "Essa parte do sistema é só da administradora. "
+            "Você pode vender no Atendimento e cuidar do seu caixa.",
+            "aviso",
+        )
+        return redirect(url_for("atendimento"))
+
+    return None
+
+
+@app.route("/primeiro-acesso", methods=["GET", "POST"])
+def primeiro_acesso():
+    """Primeiro acesso: cria a conta da administradora (dona)."""
+    if existe_algum_usuario():
+        return redirect(url_for("login"))
+
+    form = {"nome": "", "usuario": ""}
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        usuario = request.form.get("usuario", "").strip()
+        senha = request.form.get("senha", "")
+        confirmacao = request.form.get("confirmacao", "")
+        form = {"nome": nome, "usuario": usuario}
+
+        erros = _validar_novo_usuario(nome, usuario, senha, confirmacao)
+        if erros:
+            for erro in erros:
+                flash(erro, "erro")
+            return render_template("primeiro_acesso.html", form=form), 400
+
+        usuario_id, erro = _criar_usuario(
+            nome, usuario, senha, PERFIL_ADMIN
+        )
+        if erro:
+            flash(erro, "erro")
+            return render_template("primeiro_acesso.html", form=form), 400
+
+        _entrar_na_sessao(usuario_id)
+        flash(
+            f"Bem-vinda, {nome}! Sua conta de administradora foi criada. "
+            "Guarde bem sua senha.",
+            "sucesso",
+        )
+        return redirect(url_for("atendimento"))
+
+    return render_template("primeiro_acesso.html", form=form)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """Tela de login de cada pessoa da loja."""
+    if not existe_algum_usuario():
+        return redirect(url_for("primeiro_acesso"))
+    if usuario_atual() is not None:
+        return redirect(url_for("atendimento"))
+
+    form = {"usuario": ""}
+    if request.method == "POST":
+        usuario = request.form.get("usuario", "").strip()
+        senha = request.form.get("senha", "")
+        form = {"usuario": usuario}
+
+        registro = obter_conexao().execute(
+            """
+            SELECT id, nome, usuario, senha_hash, perfil, ativo
+            FROM usuarios
+            WHERE usuario = ? COLLATE NOCASE
+            """,
+            (usuario,),
+        ).fetchone()
+
+        if (
+            registro is None
+            or not registro["ativo"]
+            or not check_password_hash(registro["senha_hash"], senha)
+        ):
+            flash(
+                "Usuário ou senha não conferem. Confira e tente de novo.",
+                "erro",
+            )
+            return render_template("login.html", form=form), 401
+
+        agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        conexao = obter_conexao()
+        conexao.execute(
+            "UPDATE usuarios SET ultimo_login_em = ? WHERE id = ?",
+            (agora, registro["id"]),
+        )
+        conexao.commit()
+
+        _entrar_na_sessao(registro["id"])
+        flash(f"Olá, {registro['nome']}! Bom trabalho.", "sucesso")
+
+        proximo = request.args.get("proximo", "")
+        if (
+            proximo.startswith("/")
+            and not proximo.startswith("//")
+            and not proximo.startswith("/login")
+        ):
+            return redirect(proximo)
+        return redirect(url_for("atendimento"))
+
+    return render_template("login.html", form=form)
+
+
+@app.route("/sair", methods=["POST"])
+def sair():
+    """
+    Sai do sistema. Na troca de turno, o funcionário fecha o caixa
+    dele antes de sair; o próximo entra e abre um caixa novo.
+    """
+    usuario = usuario_atual()
+    if usuario is not None and usuario["perfil"] != PERFIL_ADMIN:
+        caixa_aberto = obter_caixa_aberto()
+        if (
+            caixa_aberto is not None
+            and caixa_aberto["usuario_id"] == usuario["id"]
+        ):
+            flash(
+                "Feche o seu caixa antes de sair. Assim o dinheiro do "
+                "seu turno fica separado e a próxima pessoa abre um "
+                "caixa novo no nome dela.",
+                "aviso",
+            )
+            return redirect(url_for("fechar_caixa"))
+
+    session.clear()
+    g.pop("usuario_atual", None)
+    flash("Você saiu do sistema. Até logo!", "sucesso")
+    return redirect(url_for("login"))
+
+
+@app.route("/usuarios", methods=["GET", "POST"])
+def usuarios():
+    """Gerenciamento de usuários (só administradora)."""
+    conexao = obter_conexao()
+    form = {"nome": "", "usuario": "", "perfil": PERFIL_FUNCIONARIO}
+
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        usuario = request.form.get("usuario", "").strip()
+        senha = request.form.get("senha", "")
+        confirmacao = request.form.get("confirmacao", "")
+        perfil = request.form.get("perfil", PERFIL_FUNCIONARIO).strip()
+        form = {"nome": nome, "usuario": usuario, "perfil": perfil}
+
+        erros = _validar_novo_usuario(nome, usuario, senha, confirmacao)
+        if perfil not in PERFIS:
+            erros.append("Escolha um perfil válido.")
+        if erros:
+            for erro in erros:
+                flash(erro, "erro")
+        else:
+            _, erro = _criar_usuario(nome, usuario, senha, perfil)
+            if erro:
+                flash(erro, "erro")
+            else:
+                flash(
+                    f"Usuário {usuario} criado para {nome} "
+                    f"({ROTULOS_PERFIL[perfil]}).",
+                    "sucesso",
+                )
+                return redirect(url_for("usuarios"))
+
+    lista = conexao.execute(
+        """
+        SELECT id, nome, usuario, perfil, ativo, criado_em,
+               ultimo_login_em
+        FROM usuarios
+        ORDER BY perfil = 'admin' DESC, nome COLLATE NOCASE
+        """
+    ).fetchall()
+    return render_template("usuarios.html", usuarios=lista, form=form)
+
+
+@app.route("/usuarios/<int:usuario_id>/senha", methods=["POST"])
+def usuario_redefinir_senha(usuario_id):
+    """Administradora redefine a senha de um usuário."""
+    senha = request.form.get("senha", "")
+    confirmacao = request.form.get("confirmacao", "")
+    if len(senha) < 4:
+        flash("A nova senha deve ter pelo menos 4 caracteres.", "erro")
+        return redirect(url_for("usuarios"))
+    if senha != confirmacao:
+        flash("A confirmação da nova senha não confere.", "erro")
+        return redirect(url_for("usuarios"))
+
+    conexao = obter_conexao()
+    registro = conexao.execute(
+        "SELECT nome FROM usuarios WHERE id = ?", (usuario_id,)
+    ).fetchone()
+    if registro is None:
+        flash("Usuário não encontrado.", "erro")
+        return redirect(url_for("usuarios"))
+
+    agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conexao.execute(
+        """
+        UPDATE usuarios
+        SET senha_hash = ?, atualizado_em = ?
+        WHERE id = ?
+        """,
+        (generate_password_hash(senha), agora, usuario_id),
+    )
+    conexao.commit()
+    flash(f"Senha de {registro['nome']} alterada.", "sucesso")
+    return redirect(url_for("usuarios"))
+
+
+@app.route("/usuarios/<int:usuario_id>/alternar-ativo", methods=["POST"])
+def usuario_alternar_ativo(usuario_id):
+    """Ativa/desativa um usuário, sem deixar a loja sem administradora."""
+    atual = usuario_atual()
+    conexao = obter_conexao()
+    registro = conexao.execute(
+        "SELECT id, nome, perfil, ativo FROM usuarios WHERE id = ?",
+        (usuario_id,),
+    ).fetchone()
+    if registro is None:
+        flash("Usuário não encontrado.", "erro")
+        return redirect(url_for("usuarios"))
+
+    if registro["ativo"]:
+        if atual is not None and registro["id"] == atual["id"]:
+            flash("Você não pode desativar a sua própria conta.", "erro")
+            return redirect(url_for("usuarios"))
+        if registro["perfil"] == PERFIL_ADMIN:
+            admins_ativos = conexao.execute(
+                """
+                SELECT COUNT(*) AS total FROM usuarios
+                WHERE perfil = 'admin' AND ativo = 1
+                """
+            ).fetchone()["total"]
+            if admins_ativos <= 1:
+                flash(
+                    "Não dá para desativar a única administradora ativa.",
+                    "erro",
+                )
+                return redirect(url_for("usuarios"))
+
+    novo_ativo = 0 if registro["ativo"] else 1
+    agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    conexao.execute(
+        "UPDATE usuarios SET ativo = ?, atualizado_em = ? WHERE id = ?",
+        (novo_ativo, agora, usuario_id),
+    )
+    conexao.commit()
+    flash(
+        f"{registro['nome']} foi "
+        + ("ativado e já pode entrar." if novo_ativo else "desativado e não entra mais."),
+        "sucesso",
+    )
+    return redirect(url_for("usuarios"))
 
 
 # ============================================================
@@ -1171,11 +1733,16 @@ def vender(produto_id):
     """
     conexao = obter_conexao()
 
-    if obter_caixa_aberto() is None:
+    caixa_aberto = obter_caixa_aberto()
+    if caixa_aberto is None:
         flash(
             "O caixa está fechado. Abra o caixa antes de registrar vendas.",
             "aviso",
         )
+        return redirect(url_for("fechar_caixa"))
+    bloqueio = bloqueio_caixa_de_outra_pessoa(caixa_aberto)
+    if bloqueio:
+        flash(bloqueio, "aviso")
         return redirect(url_for("fechar_caixa"))
 
     if request.method == "GET":
@@ -1258,8 +1825,9 @@ def vender(produto_id):
         conexao.execute(
             """
             INSERT INTO vendas
-                (data, produto_id, quantidade, valor_total, forma_pagamento)
-            VALUES (?, ?, ?, ?, ?)
+                (data, produto_id, quantidade, valor_total, forma_pagamento,
+                 operador)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
             (
                 data_venda,
@@ -1267,6 +1835,7 @@ def vender(produto_id):
                 quantidade,
                 valor_total,
                 forma_pagamento,
+                usuario_atual()["nome"] if usuario_atual() else None,
             ),
         )
 
@@ -1561,16 +2130,33 @@ def atendimento_finalizar():
     então no histórico eles aparecem como UMA única venda do cliente.
     """
     forma_pagamento = request.form.get("forma_pagamento", "").strip()
+    fiado_nome = request.form.get("fiado_nome", "").strip()
 
-    if obter_caixa_aberto() is None:
+    caixa_aberto = obter_caixa_aberto()
+    if caixa_aberto is None:
         flash(
             "O caixa está fechado. Abra o caixa antes de registrar vendas.",
             "aviso",
         )
         return redirect(url_for("fechar_caixa"))
+    bloqueio = bloqueio_caixa_de_outra_pessoa(caixa_aberto)
+    if bloqueio:
+        flash(bloqueio, "aviso")
+        return redirect(url_for("fechar_caixa"))
 
-    if forma_pagamento not in FORMAS_PAGAMENTO:
+    if forma_pagamento not in FORMAS_PAGAMENTO_ATENDIMENTO:
         flash("Escolha uma forma de pagamento válida.", "erro")
+        return redirect(url_for("atendimento"))
+
+    eh_fiado = forma_pagamento == FORMA_FIADO
+    if eh_fiado and not fiado_nome:
+        flash(
+            "Informe o nome de quem está comprando fiado.",
+            "erro",
+        )
+        return redirect(url_for("atendimento"))
+    if len(fiado_nome) > 100:
+        flash("O nome do fiado deve ter no máximo 100 caracteres.", "erro")
         return redirect(url_for("atendimento"))
 
     # Relê o carrinho do banco para conferir preços e estoque atuais.
@@ -1617,7 +2203,24 @@ def atendimento_finalizar():
                 )
                 return redirect(url_for("atendimento"))
 
-        for item in itens:
+        # No fiado, cada item sobe 30%. O ajuste de centavos no último
+        # item faz a soma bater com o total exibido (total x 1,30).
+        if eh_fiado:
+            total_final = round(total * ACRESCIMO_FIADO, 2)
+            valores_itens = [
+                round(item["subtotal"] * ACRESCIMO_FIADO, 2)
+                for item in itens
+            ]
+            valores_itens[-1] = round(
+                valores_itens[-1]
+                + (total_final - round(sum(valores_itens), 2)),
+                2,
+            )
+        else:
+            total_final = total
+            valores_itens = [item["subtotal"] for item in itens]
+
+        for item, valor_item in zip(itens, valores_itens):
             conexao.execute(
                 """
                 UPDATE produtos
@@ -1631,16 +2234,18 @@ def atendimento_finalizar():
                 """
                 INSERT INTO vendas
                     (data, produto_id, quantidade, valor_total,
-                     forma_pagamento, grupo_id)
-                VALUES (?, ?, ?, ?, ?, ?)
+                     forma_pagamento, grupo_id, fiado_nome, operador)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     data_venda,
                     item["produto_id"],
                     item["quantidade"],
-                    item["subtotal"],
+                    valor_item,
                     forma_pagamento,
                     grupo_id,
+                    fiado_nome if eh_fiado else None,
+                    usuario_atual()["nome"] if usuario_atual() else None,
                 ),
             )
 
@@ -1660,12 +2265,22 @@ def atendimento_finalizar():
 
     plural_itens = "item" if quantidade_total == 1 else "itens"
 
-    flash(
-        "✅ Venda registrada! Atendimento encerrado. "
-        f"Total {filtro_moeda(total)} ({quantidade_total} {plural_itens}) "
-        f"via {forma_pagamento}.",
-        "sucesso",
-    )
+    if eh_fiado:
+        flash(
+            "✅ Venda fiado registrada! Atendimento encerrado. "
+            f"{fiado_nome} ficou devendo {filtro_moeda(total_final)} "
+            f"({quantidade_total} {plural_itens}, já com os 30%). "
+            "Esse valor fica a receber e não entrou no caixa de hoje.",
+            "sucesso",
+        )
+    else:
+        flash(
+            "✅ Venda registrada! Atendimento encerrado. "
+            f"Total {filtro_moeda(total_final)} "
+            f"({quantidade_total} {plural_itens}) "
+            f"via {forma_pagamento}.",
+            "sucesso",
+        )
 
     # Avisos de estoque baixo para os itens que acabaram de sair.
     for item in itens:
@@ -1716,6 +2331,9 @@ def vendas():
                    v.quantidade,
                    v.valor_total,
                    v.forma_pagamento,
+                   v.fiado_nome,
+                   v.fiado_pago_em,
+                   v.fiado_forma_pagamento,
                    COALESCE(v.grupo_id, 'antiga-' || v.id) AS grupo,
                    COALESCE(p.nome, 'Produto removido') AS produto
             FROM vendas AS v
@@ -1733,7 +2351,8 @@ def vendas():
             sql_total += " WHERE " + clausula
         total_periodo = conexao.execute(sql_total, params).fetchone()["total"]
 
-        # Total geral (todo o histórico), para referência.
+        # Total geral vendido (todo o histórico), para referência.
+        # O fiado em aberto aparece separado como total a receber.
         total_geral = conexao.execute(
             "SELECT COALESCE(SUM(valor_total), 0) AS total FROM vendas"
         ).fetchone()["total"]
@@ -1756,6 +2375,9 @@ def vendas():
                 "grupo": grupo,
                 "data": registro["data"],
                 "forma_pagamento": registro["forma_pagamento"],
+                "fiado_nome": registro["fiado_nome"],
+                "fiado_pago_em": registro["fiado_pago_em"],
+                "fiado_forma_pagamento": registro["fiado_forma_pagamento"],
                 "quantidade": 0,
                 "valor_total": 0.0,
                 "itens": [],
@@ -1800,6 +2422,7 @@ def vendas():
     return render_template(
         "vendas.html",
         vendas=vendas_pagina,
+        total_fiado_receber=obter_total_fiado_receber(),
         total_periodo=total_periodo,
         total_geral=total_geral,
         periodo=periodo_info,
@@ -1826,6 +2449,9 @@ def venda_detalhe(grupo):
                v.quantidade,
                v.valor_total,
                v.forma_pagamento,
+               v.fiado_nome,
+               v.fiado_pago_em,
+               v.fiado_forma_pagamento,
                COALESCE(v.grupo_id, 'antiga-' || v.id) AS grupo,
                COALESCE(p.nome, 'Produto removido') AS produto
         FROM vendas AS v
@@ -1844,6 +2470,9 @@ def venda_detalhe(grupo):
         "grupo": grupo,
         "data": registros[0]["data"],
         "forma_pagamento": registros[0]["forma_pagamento"],
+        "fiado_nome": registros[0]["fiado_nome"],
+        "fiado_pago_em": registros[0]["fiado_pago_em"],
+        "fiado_forma_pagamento": registros[0]["fiado_forma_pagamento"],
         "quantidade": sum(r["quantidade"] for r in registros),
         "valor_total": round(sum(r["valor_total"] for r in registros), 2),
         "itens": [
@@ -1862,6 +2491,162 @@ def venda_detalhe(grupo):
     }
 
     return render_template("vendas_detalhe.html", venda=venda)
+
+
+
+# ============================================================
+# 7.1 VENDAS FIADO (LISTA DE FIADOS)
+# ============================================================
+
+@app.route("/vendas-fiado")
+def vendas_fiado():
+    """Lista os fiados em aberto e pagos, com o total a receber."""
+    conexao = obter_conexao()
+    registros = conexao.execute(
+        """
+        SELECT v.id, v.data, v.quantidade, v.valor_total,
+               v.fiado_nome, v.fiado_pago_em, v.fiado_forma_pagamento,
+               COALESCE(v.grupo_id, 'antiga-' || v.id) AS grupo,
+               COALESCE(p.nome, 'Produto removido') AS produto
+        FROM vendas AS v
+        LEFT JOIN produtos AS p ON p.id = v.produto_id
+        WHERE v.forma_pagamento = 'Fiado'
+        ORDER BY v.data DESC, v.id DESC
+        """
+    ).fetchall()
+
+    fiados_agrupados = {}
+    for registro in registros:
+        grupo = registro["grupo"]
+        if grupo not in fiados_agrupados:
+            fiados_agrupados[grupo] = {
+                "grupo": grupo,
+                "data": registro["data"],
+                "fiado_nome": registro["fiado_nome"] or "Sem nome",
+                "fiado_pago_em": registro["fiado_pago_em"],
+                "fiado_forma_pagamento": registro["fiado_forma_pagamento"],
+                "pago": registro["fiado_pago_em"] is not None,
+                "quantidade": 0,
+                "valor_total": 0.0,
+                "itens": [],
+            }
+        fiado = fiados_agrupados[grupo]
+        fiado["quantidade"] += registro["quantidade"]
+        fiado["valor_total"] = round(
+            fiado["valor_total"] + registro["valor_total"], 2
+        )
+        fiado["itens"].append(
+            {
+                "produto": registro["produto"],
+                "quantidade": registro["quantidade"],
+                "subtotal": registro["valor_total"],
+            }
+        )
+
+    lista_fiados = list(fiados_agrupados.values())
+    # Abertos primeiro (são os que precisam de ação), depois os pagos.
+    lista_fiados.sort(key=lambda f: (f["pago"],))
+    total_receber = round(
+        sum(f["valor_total"] for f in lista_fiados if not f["pago"]), 2
+    )
+    total_pago = round(
+        sum(f["valor_total"] for f in lista_fiados if f["pago"]), 2
+    )
+
+    return render_template(
+        "fiados.html",
+        fiados=lista_fiados,
+        total_receber=total_receber,
+        total_pago=total_pago,
+        caixa_aberto=obter_caixa_aberto(),
+    )
+
+
+@app.route("/vendas-fiado/<grupo>/pagar", methods=["POST"])
+def vendas_fiado_pagar(grupo):
+    """
+    Marca um fiado como pago.
+
+    Grava a data e a forma do pagamento; a partir daí o valor entra no
+    caixa do dia do pagamento, na forma escolhida. Não cria venda nova
+    nem mexe no estoque. Marcar de novo não conta duas vezes.
+    """
+    forma_pagamento = request.form.get("forma_pagamento", "").strip()
+
+    if forma_pagamento not in FORMAS_PAGAMENTO:
+        flash(
+            "Escolha como a pessoa pagou: Dinheiro, Pix, "
+            "Cartão Crédito ou Cartão Débito.",
+            "erro",
+        )
+        return redirect(url_for("vendas_fiado"))
+
+    caixa_aberto = obter_caixa_aberto()
+    if caixa_aberto is None:
+        flash(
+            "O caixa está fechado. Abra o caixa antes de receber o "
+            "pagamento do fiado, para o valor entrar no caixa certo.",
+            "aviso",
+        )
+        return redirect(url_for("fechar_caixa"))
+    bloqueio = bloqueio_caixa_de_outra_pessoa(caixa_aberto)
+    if bloqueio:
+        flash(bloqueio, "aviso")
+        return redirect(url_for("fechar_caixa"))
+
+    conexao = obter_conexao()
+    agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    try:
+        conexao.execute("BEGIN IMMEDIATE")
+        cursor = conexao.execute(
+            """
+            UPDATE vendas
+            SET fiado_pago_em = ?, fiado_forma_pagamento = ?,
+                fiado_pago_por = ?
+            WHERE COALESCE(grupo_id, 'antiga-' || id) = ?
+              AND forma_pagamento = 'Fiado'
+              AND fiado_pago_em IS NULL
+            """,
+            (
+                agora,
+                forma_pagamento,
+                usuario_atual()["nome"] if usuario_atual() else None,
+                grupo,
+            ),
+        )
+        if cursor.rowcount == 0:
+            conexao.rollback()
+            flash(
+                "Esse fiado não foi encontrado ou já estava pago. "
+                "Nada foi contado de novo.",
+                "aviso",
+            )
+            return redirect(url_for("vendas_fiado"))
+
+        linha = conexao.execute(
+            """
+            SELECT fiado_nome, COALESCE(SUM(valor_total), 0) AS total
+            FROM vendas
+            WHERE COALESCE(grupo_id, 'antiga-' || id) = ?
+              AND forma_pagamento = 'Fiado'
+            """,
+            (grupo,),
+        ).fetchone()
+        conexao.commit()
+    except sqlite3.Error:
+        conexao.rollback()
+        app.logger.exception("Erro ao marcar fiado como pago.")
+        flash("Não foi possível marcar como pago. Tente novamente.", "erro")
+        return redirect(url_for("vendas_fiado"))
+
+    flash(
+        f"✅ Fiado de {linha['fiado_nome'] or 'cliente'} marcado como "
+        f"pago: {filtro_moeda(linha['total'])} via {forma_pagamento}. "
+        "O valor entrou no caixa de hoje.",
+        "sucesso",
+    )
+    return redirect(url_for("vendas_fiado"))
 
 
 # ============================================================
@@ -1914,7 +2699,9 @@ def abrir_caixa():
         flash("Informe um valor inicial válido (ex.: 50,00).", "erro")
         return redirect(url_for("fechar_caixa"))
 
-    operador = (request.form.get("operador") or "").strip()[:100]
+    # Operador é quem está logado; não depende de campo manual.
+    usuario = usuario_atual()
+    operador = usuario["nome"] if usuario else None
 
     conexao = obter_conexao()
     agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1922,10 +2709,16 @@ def abrir_caixa():
     try:
         conexao.execute(
             """
-            INSERT INTO caixas (aberto_em, valor_inicial, operador, status)
-            VALUES (?, ?, ?, 'aberto')
+            INSERT INTO caixas
+                (aberto_em, valor_inicial, operador, usuario_id, status)
+            VALUES (?, ?, ?, ?, 'aberto')
             """,
-            (agora, valor_inicial, operador or None),
+            (
+                agora,
+                valor_inicial,
+                operador,
+                usuario["id"] if usuario else None,
+            ),
         )
         conexao.commit()
     except sqlite3.Error:
@@ -1951,7 +2744,7 @@ def historico_caixa():
             """
             SELECT id, aberto_em, fechado_em, valor_inicial, valor_contado,
                    total_vendas, total_dinheiro, quantidade_vendas,
-                   diferenca, observacao, operador
+                   diferenca, observacao, operador, fechado_por
             FROM caixas
             WHERE status = 'fechado'
             ORDER BY fechado_em DESC, id DESC
@@ -1996,6 +2789,11 @@ def fechar_caixa():
     if request.method == "POST":
         if caixa_aberto is None:
             flash("Não há caixa aberto para fechar.", "erro")
+            return redirect(url_for("fechar_caixa"))
+
+        bloqueio = bloqueio_caixa_de_outra_pessoa(caixa_aberto)
+        if bloqueio:
+            flash(bloqueio, "aviso")
             return redirect(url_for("fechar_caixa"))
 
         valor_contado = _converter_valor_monetario(
@@ -2045,6 +2843,7 @@ def fechar_caixa():
                     quantidade_vendas = ?,
                     diferenca = ?,
                     observacao = ?,
+                    fechado_por = ?,
                     status = 'fechado'
                 WHERE id = ? AND status = 'aberto'
                 """,
@@ -2056,6 +2855,7 @@ def fechar_caixa():
                     quantidade_vendas,
                     diferenca,
                     observacao,
+                    usuario_atual()["nome"] if usuario_atual() else None,
                     caixa_aberto["id"],
                 ),
             )
@@ -2114,18 +2914,20 @@ def fechar_caixa():
 
     historico = []
     try:
-        conexao = obter_conexao()
-        historico = conexao.execute(
-            """
-            SELECT id, aberto_em, fechado_em, valor_inicial, valor_contado,
-                   total_vendas, total_dinheiro, quantidade_vendas,
-                   diferenca, observacao, operador
-            FROM caixas
-            WHERE status = 'fechado'
-            ORDER BY fechado_em DESC, id DESC
-            LIMIT 30
-            """
-        ).fetchall()
+        # Histórico geral de fechamentos é só da administradora.
+        if usuario_atual() and usuario_atual()["perfil"] == PERFIL_ADMIN:
+            conexao = obter_conexao()
+            historico = conexao.execute(
+                """
+                SELECT id, aberto_em, fechado_em, valor_inicial, valor_contado,
+                       total_vendas, total_dinheiro, quantidade_vendas,
+                       diferenca, observacao, operador, fechado_por
+                FROM caixas
+                WHERE status = 'fechado'
+                ORDER BY fechado_em DESC, id DESC
+                LIMIT 30
+                """
+            ).fetchall()
     except sqlite3.Error:
         app.logger.exception("Erro ao carregar o histórico de caixas.")
         flash("Não foi possível carregar o histórico de caixas.", "erro")
@@ -2139,6 +2941,7 @@ def fechar_caixa():
         total_dinheiro=total_dinheiro,
         quantidade_vendas=quantidade_vendas,
         dinheiro_esperado=dinheiro_esperado,
+        total_fiado_receber=obter_total_fiado_receber(),
         historico=historico,
         data_atual=datetime.now().strftime("%d/%m/%Y"),
     )
@@ -2174,8 +2977,13 @@ def estatisticas():
     clausula, params = montar_filtro_sql(periodo_info)
 
     try:
+        # Total geral recebido: fiado aberto fica fora do caixa.
         total_geral = conexao.execute(
-            "SELECT COALESCE(SUM(valor_total), 0) AS total FROM vendas"
+            f"SELECT COALESCE(SUM(valor_total), 0) AS total "
+            f"FROM {SQL_RECEBIMENTOS} AS recebimentos"
+        ).fetchone()["total"]
+        total_vendas_registradas = conexao.execute(
+            "SELECT COUNT(*) AS total FROM vendas"
         ).fetchone()["total"]
 
         total_hoje = obter_total_periodo(hoje_iso)
@@ -2183,15 +2991,20 @@ def estatisticas():
         total_mes = obter_total_periodo(inicio_mes)
 
         # Pagamentos filtrados pelo período selecionado.
-        sql_pag = """
+        # Gráfico por pagamento mostra o que foi recebido no período:
+        # fiado aberto fica fora e fiado pago entra no dia do pagamento.
+        clausula_recebimento = clausula.replace(
+            "date(data)", "date(data_recebimento)"
+        )
+        sql_pag = f"""
             SELECT forma_pagamento,
                    COUNT(DISTINCT COALESCE(grupo_id, 'antiga-' || id))
                        AS quantidade,
                    COALESCE(SUM(valor_total), 0) AS total
-            FROM vendas
+            FROM {SQL_RECEBIMENTOS} AS recebimentos
         """
-        if clausula:
-            sql_pag += " WHERE " + clausula
+        if clausula_recebimento:
+            sql_pag += " WHERE " + clausula_recebimento
         sql_pag += " GROUP BY forma_pagamento ORDER BY total DESC"
         pagamentos = conexao.execute(sql_pag, params).fetchall()
 
@@ -2228,15 +3041,20 @@ def estatisticas():
         faturamento_produtos = conexao.execute(sql_fp, params).fetchall()
 
         # Total do período filtrado (para o indicador).
-        sql_tp = "SELECT COALESCE(SUM(valor_total), 0) AS total, COUNT(DISTINCT COALESCE(grupo_id, 'antiga-' || id)) AS quantidade FROM vendas"
-        if clausula:
-            sql_tp += " WHERE " + clausula
+        sql_tp = (
+            "SELECT COALESCE(SUM(valor_total), 0) AS total, "
+            "COUNT(DISTINCT COALESCE(grupo_id, 'antiga-' || id)) "
+            f"AS quantidade FROM {SQL_RECEBIMENTOS} AS recebimentos"
+        )
+        if clausula_recebimento:
+            sql_tp += " WHERE " + clausula_recebimento
         tot_periodo = conexao.execute(sql_tp, params).fetchone()
 
     except sqlite3.Error:
         app.logger.exception("Erro ao carregar estatísticas.")
         flash("Não foi possível carregar as estatísticas.", "erro")
         total_geral = 0
+        total_vendas_registradas = 0
         total_hoje = {"quantidade": 0, "total": 0}
         total_semana = {"quantidade": 0, "total": 0}
         total_mes = {"quantidade": 0, "total": 0}
@@ -2302,7 +3120,8 @@ def estatisticas():
         total_mes=total_mes,
         pagamentos=pagamentos_com_venda,
         dados_graficos=dados_graficos,
-        tem_vendas=total_geral > 0,
+        total_fiado_receber=obter_total_fiado_receber(),
+        tem_vendas=total_vendas_registradas > 0,
         tem_vendas_periodo=tem_vendas_periodo,
         total_periodo=tot_periodo["total"],
         quantidade_periodo=tot_periodo["quantidade"],
