@@ -900,7 +900,7 @@
                     </div>
                 </div>
                 <div class="valor">
-                    <span>Total vendido neste caixa</span>
+                    <span>Total recebido neste caixa</span>
                     <strong>{{ total_vendas|moeda }}</strong>
                 </div>
             </section>
@@ -926,7 +926,7 @@
                         </span>
                     </div>
                     <div class="total">{{ total_dinheiro|moeda }}</div>
-                    <div class="geral">Somente pagamentos em dinheiro</div>
+                    <div class="geral">Somente recebimentos em dinheiro</div>
                 </article>
 
                 <article class="pagamento-card" style="--cor: #2563eb;">
@@ -937,25 +937,36 @@
                         </span>
                     </div>
                     <div class="total">{{ dinheiro_esperado|moeda }}</div>
-                    <div class="geral">Fundo de troco + vendas em dinheiro</div>
+                    <div class="geral">Fundo de troco + recebimentos em dinheiro</div>
                 </article>
 
                 <article class="pagamento-card" style="--cor: #7c3aed;">
                     <div class="cabecalho">
                         <span class="forma">
                             <span class="icone" aria-hidden="true">📊</span>
-                            Vendas totais
+                            Total recebido
                         </span>
                     </div>
                     <div class="total">{{ total_vendas|moeda }}</div>
-                    <div class="geral">{{ quantidade_vendas }} venda(s) no caixa</div>
+                    <div class="geral">{{ quantidade_vendas }} recebimento(s) no caixa</div>
+                </article>
+
+                <article class="pagamento-card" style="--cor: #b45309;">
+                    <div class="cabecalho">
+                        <span class="forma">
+                            <span class="icone" aria-hidden="true">📒</span>
+                            Fiado a receber
+                        </span>
+                    </div>
+                    <div class="total">{{ total_fiado_receber|moeda }}</div>
+                    <div class="geral">Em aberto, fora do caixa. <a href="{{ url_for('vendas_fiado') }}">Ver lista de fiados</a></div>
                 </article>
             </section>
 
             <!-- Vendas por forma de pagamento -->
             <section class="painel" aria-label="Vendas por forma de pagamento">
                 <div class="painel-titulo">
-                    <h2>💰 Vendas por forma de pagamento</h2>
+                    <h2>💰 Recebido por forma de pagamento</h2>
                     <span>Caixa aberto</span>
                 </div>
 
@@ -964,7 +975,7 @@
                         <thead>
                             <tr>
                                 <th>Forma de pagamento</th>
-                                <th class="centro">Vendas</th>
+                                <th class="centro">Recebimentos</th>
                                 <th class="num">Total</th>
                             </tr>
                         </thead>
@@ -1050,16 +1061,14 @@
                         <button type="button" onclick="document.getElementById('modal-abertura').style.display='none'" style="position:absolute; top:8px; right:12px; border:none; background:none; font-size:1.4rem; cursor:pointer;">✕</button>
                         <form class="form-abertura" method="post" action="{{ url_for('abrir_caixa') }}">
                     <div class="campo">
-                        <label for="operador">👤 Operador do dia</label>
-                        <input
-                            id="operador"
-                            name="operador"
-                            type="text"
-                            placeholder="Nome do operador"
-                            maxlength="100"
-                        >
+                        <label>👤 Operador do caixa</label>
+                        <p style="margin:6px 0;font-weight:800;">
+                            {{ usuario_atual.nome if usuario_atual else '' }}
+                        </p>
                         <small>
-                            Nome de quem está operando o caixa hoje.
+                            O caixa abre no nome de quem está logado.
+                            Na troca de pessoa, feche este caixa, saia do
+                            sistema e o próximo abre um caixa novo.
                         </small>
                     </div>
 
